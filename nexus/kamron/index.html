@@ -25,7 +25,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 .hero{position:relative;aspect-ratio:4/5;overflow:hidden;background:#efefef}
 .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:0 0;filter:grayscale(1) contrast(1.05)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(5,5,5,.6) 70%,var(--bg) 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 32%,rgba(5,5,5,.78) 58%,var(--bg) 86%)}
 .top{position:absolute;z-index:2;left:16px;right:16px;top:14px;display:flex;justify-content:space-between;align-items:center}
 .chip{display:flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;background:rgba(5,5,5,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line);font-size:14px;color:#fff}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(5,5,5,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -35,6 +35,17 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .id h1{font:600 46px/1 'Cormorant Garamond',serif;letter-spacing:.01em}
 .id h1 span{display:block}
 .id .line{width:64px;height:1px;margin-top:14px;background:linear-gradient(90deg,#8e8e8e,#fff,#8e8e8e)}
+.id .role{margin-top:12px;font:600 11px 'Space Grotesk';letter-spacing:.3em;text-transform:uppercase;color:#e6e6e6}
+.id .loc{margin-top:4px;font-size:14px;color:var(--silver)}
+.id .loc i{margin-right:6px;font-size:12px}
+/* bank card for transfers */
+.bank{position:relative;margin-top:14px;padding:18px;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.18);
+  background:radial-gradient(ellipse 90% 120% at 100% 0,#3a3a3c,transparent 60%),linear-gradient(135deg,#1e1e1f,#0b0b0b)}
+.bank .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted)}
+.bank .h b{font:700 italic 17px 'Inter';letter-spacing:.02em;color:#fff}
+.bank .num{margin:16px 0 14px;font:500 21px 'Space Grotesk';letter-spacing:.12em;color:#fff;white-space:nowrap}
+.bank button{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:11px;border-radius:12px;background:#fff;color:#000;font-weight:600;font-size:14px}
+.bank .chip2{width:34px;height:26px;border-radius:6px;background:linear-gradient(135deg,#bdbdbd,#f2f2f2 45%,#9a9a9a);opacity:.85}
 
 .body{padding:0 18px}
 .save{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:22px;padding:16px;border-radius:14px;font-weight:600;font-size:15.5px;color:#000;
@@ -64,12 +75,14 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <header class="hero">
     <img src="photo.jpg" alt="Ulugʻbekov Kamron">
     <div class="top"><span class="chip"><i class="fa-solid fa-wifi" style="transform:rotate(90deg)"></i></span><div class="lang"><button data-l="uz">UZ</button><button data-l="ru">RU</button><button data-l="en">EN</button></div></div>
-    <div class="id in" style="animation-delay:.1s"><h1><span class="silver">Ulugʻbekov</span><span>Kamron</span></h1><div class="line"></div></div>
+    <div class="id in" style="animation-delay:.1s"><h1><span class="silver">Ulugʻbekov</span><span>Kamron</span></h1><div class="line"></div><div class="role" data-i="role"></div><div class="loc"><i class="fa-solid fa-location-dot"></i><span data-i="loc"></span></div></div>
   </header>
 
   <div class="body">
     <button class="save in" style="animation-delay:.25s" id="save"><i class="fa-solid fa-address-card"></i><span data-i="save"></span></button>
     <div class="list" id="list"></div>
+    <div class="bank in" style="animation-delay:.55s"><div class="h"><span class="chip2"></span><b>VISA</b></div>
+      <div class="num" id="cardNum"></div><button id="copyCard"><i class="fa-solid fa-copy"></i><span data-i="copyCard"></span></button></div>
     <div class="row">
       <button id="share"><i class="fa-solid fa-share-nodes"></i><span data-i="share"></span></button>
       <button id="qr"><i class="fa-solid fa-qrcode"></i><span data-i="qr"></span></button>
@@ -81,12 +94,16 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 
 <script>
 /* ===== CARD OWNER ===== */
-const ME = { first: "Kamron", last: "Ulugʻbekov", phone: "+998998987088", telegram: "Ulugbekov88" };
+const ME = { first: "Kamron", last: "Ulugʻbekov", phone: "+998998987088", telegram: "Ulugbekov88", instagram: "ulugbekov.k0",
+  card: "4023060513643360" };   // card number for transfers (number only: expiry, CVV and SMS codes are never shared)
 /* ====================== */
 const T = {
-  uz:{save:"Kontaktni saqlash",call:"Qo'ng'iroq qilish",tg:"Telegramga yozish",share:"Ulashish",qr:"QR ko'rsatish",copied:"Havola nusxalandi",made:"Vizitka"},
-  ru:{save:"Сохранить контакт",call:"Позвонить",tg:"Написать в Telegram",share:"Поделиться",qr:"Показать QR",copied:"Ссылка скопирована",made:"Визитка"},
-  en:{save:"Save contact",call:"Call",tg:"Message on Telegram",share:"Share",qr:"Show QR",copied:"Link copied",made:"Card by"}
+  uz:{role:"Iqtisodchi",loc:"Yunusobod, Toshkent",ig:"Instagram",copyCard:"Karta raqamini nusxalash",cardCopied:"Karta raqami nusxalandi",
+      save:"Kontaktni saqlash",call:"Qo'ng'iroq qilish",tg:"Telegramga yozish",share:"Ulashish",qr:"QR ko'rsatish",copied:"Havola nusxalandi",made:"Vizitka"},
+  ru:{role:"Экономист",loc:"Юнусабад, Ташкент",ig:"Instagram",copyCard:"Скопировать номер карты",cardCopied:"Номер карты скопирован",
+      save:"Сохранить контакт",call:"Позвонить",tg:"Написать в Telegram",share:"Поделиться",qr:"Показать QR",copied:"Ссылка скопирована",made:"Визитка"},
+  en:{role:"Economist",loc:"Yunusobod, Tashkent",ig:"Instagram",copyCard:"Copy card number",cardCopied:"Card number copied",
+      save:"Save contact",call:"Call",tg:"Message on Telegram",share:"Share",qr:"Show QR",copied:"Link copied",made:"Card by"}
 };
 const $ = id => document.getElementById(id);
 let lang = (() => { try { return localStorage.getItem('nx_km_lang') || 'uz'; } catch(e){ return 'uz'; } })();
@@ -98,7 +115,9 @@ function render(){
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-i]').forEach(el => el.textContent = t[el.dataset.i]);
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  const L = [['fa-solid fa-phone', t.call, prettyPhone(ME.phone), 'tel:' + ME.phone], ['fa-brands fa-telegram', t.tg, '@' + ME.telegram, 'https://t.me/' + ME.telegram]];
+  const L = [['fa-solid fa-phone', t.call, prettyPhone(ME.phone), 'tel:' + ME.phone], ['fa-brands fa-telegram', t.tg, '@' + ME.telegram, 'https://t.me/' + ME.telegram],
+    ['fa-brands fa-instagram', t.ig, '@' + ME.instagram, 'https://www.instagram.com/' + ME.instagram]];
+  $('cardNum').textContent = ME.card.replace(/(\d{4})(?=\d)/g, '$1 ');
   $('list').innerHTML = L.map(([ic, s, v, href], i) => `<a class="li in" style="animation-delay:${.32 + i * .07}s" href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}><i class="${ic}"></i><div><small>${s}</small><b>${v}</b></div><i class="fa-solid fa-arrow-right go"></i></a>`).join('');
 }
 function toast(s){ $('toast').textContent = s; $('toast').classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => $('toast').classList.remove('on'), 1800); }
@@ -107,7 +126,7 @@ document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang 
 // "Save contact" hands the phone a vCard
 $('save').onclick = () => {
   const vcf = ['BEGIN:VCARD', 'VERSION:3.0', `N:${ME.last};${ME.first};;;`, 'FN:' + fullName, 'TEL;TYPE=CELL:' + ME.phone,
-    'URL:https://t.me/' + ME.telegram, 'URL:' + location.href, 'END:VCARD'].join('\r\n');
+    'TITLE:' + T[lang].role, 'ADR;TYPE=HOME:;;;' + T[lang].loc + ';;;', 'URL:https://t.me/' + ME.telegram, 'URL:https://www.instagram.com/' + ME.instagram, 'URL:' + location.href, 'END:VCARD'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([vcf], { type: 'text/vcard' }));
   a.download = 'Ulugbekov_Kamron.vcf'; a.click();
@@ -116,6 +135,7 @@ $('share').onclick = async () => {
   if (navigator.share) { try { await navigator.share({ title: fullName, url: location.href }); } catch(e){} return; }
   try { await navigator.clipboard.writeText(location.href); toast(T[lang].copied); } catch(e){}
 };
+$('copyCard').onclick = async () => { try { await navigator.clipboard.writeText(ME.card); toast(T[lang].cardCopied); } catch(e){} };
 $('qr').onclick = () => window.open('https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=20&data=' + encodeURIComponent(location.href), '_blank', 'noopener');
 
 render();
