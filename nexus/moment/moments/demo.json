@@ -1,0 +1,12 @@
+{
+  "names": ["Kamron", "Malika"],
+  "date": "14.02.2026",
+  "lang": "uz",
+  "video": "demo.mp4",
+  "webm": "demo.webm",
+  "poster": "demo-poster.jpg",
+  "message": {
+    "uz": "Sen bilan o'tgan har bir lahza — men uchun eng qimmatli sovg'a. Seni sevaman.",
+    "ru": "Каждый момент с тобой — самый дорогой подарок для меня. Я тебя люблю."
+  }
+}
