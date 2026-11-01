@@ -1,3 +1,2 @@
 User-agent: *
-
-Sitemap: https://hoshimov-dev.github.io/xanshatir/sitemap.xml
+Disallow:
