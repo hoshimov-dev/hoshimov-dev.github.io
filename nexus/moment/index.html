@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Nexus Moment</title>
+<meta name="description" content="Sizga sovg'a: bitta lahza, bir umr esda.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../fa/all.min.css">
+<style>
+:root{--rose:#f2c1c8;--gold:#e9cf9d;--muted:#a8a0a2}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:#fff;font-family:'Inter',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* film grain over everything */
+.grain{position:fixed;inset:-50%;z-index:20;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain 1s steps(6) infinite}
+@keyframes grain{to{transform:translate(8%,-6%)}}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;transition:opacity .9s ease}
+.screen.off{opacity:0;pointer-events:none}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse 70% 45% at 50% 42%,rgba(242,193,200,.16),transparent 70%)}
+.kick{position:relative;font:500 11px 'Inter';letter-spacing:.4em;text-transform:uppercase;color:var(--muted)}
+.names{position:relative;margin:18px 0 6px;font:500 46px/1.05 'Cormorant Garamond',serif}
+.names i{display:block;margin:8px 0;font-size:18px;color:var(--rose);font-style:normal}
+.date{position:relative;font:italic 500 18px 'Cormorant Garamond',serif;color:var(--gold)}
+.play{position:relative;margin-top:44px;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:30px;color:#000;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.4);animation:pulse 2.2s infinite}
+.play i{margin-left:5px}
+@keyframes pulse{70%{box-shadow:0 0 0 26px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.hint{position:relative;margin-top:22px;font-size:14px;color:var(--muted)}
+.lang{position:fixed;top:16px;right:16px;z-index:21;display:flex;border:1px solid rgba(255,255,255,.15);border-radius:999px;padding:2px}
+.lang[hidden]{display:none}
+.lang button{font:600 11px 'Inter';padding:5px 10px;border-radius:999px;color:var(--muted)}
+.lang button.on{background:#fff;color:#000}
+
+/* the film */
+#film{background:#000;padding:0}
+#film video,#film .slides{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slides div{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity 1.2s ease;animation:none}
+.slides div.on{opacity:1;animation:kb 6s ease-out forwards}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000;z-index:2}
+.bars::before{top:0}.bars::after{bottom:0}
+.title{position:absolute;z-index:3;left:0;right:0;bottom:15vh;font:500 34px 'Cormorant Garamond',serif;text-shadow:0 2px 20px rgba(0,0,0,.6);opacity:0;transition:opacity 1.4s ease}
+.title small{display:block;margin-top:6px;font:italic 500 16px 'Cormorant Garamond',serif;color:var(--gold)}
+.title.on{opacity:1}
+.progress{position:absolute;z-index:3;left:0;bottom:0;height:2px;background:rgba(255,255,255,.7);width:0}
+.mute{position:absolute;z-index:4;top:calc(9vh + 12px);right:14px;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.45);font-size:15px}
+
+/* after the film */
+.letter{position:relative;max-width:360px;margin:22px auto 0;font:italic 500 21px/1.5 'Cormorant Garamond',serif;color:#efe7e8}
+.acts{position:relative;display:flex;gap:10px;margin-top:34px}
+.acts button{display:flex;align-items:center;gap:8px;padding:13px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.2);font-size:14px}
+.acts button.w{background:#fff;color:#000;border-color:#fff}
+.made{position:absolute;bottom:22px;left:0;right:0;font-size:11px;letter-spacing:.3em;color:#6f6869;text-transform:uppercase}
+.err{position:relative;margin-top:16px;color:var(--rose);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="lang"><button data-l="uz">UZ</button><button data-l="ru">RU</button></div>
+
+<section class="screen" id="intro">
+  <div class="glow"></div>
+  <div class="kick" data-i="kick"></div>
+  <div class="names" id="names"></div>
+  <div class="date" id="date"></div>
+  <button class="play" id="play" aria-label="play"><i class="fa-solid fa-play"></i></button>
+  <div class="hint" data-i="hint"></div>
+  <div class="err" id="err"></div>
+</section>
+
+<section class="screen off" id="film">
+  <div class="bars" style="position:absolute;inset:0;z-index:2;pointer-events:none"></div>
+  <div class="title" id="title"></div>
+  <button class="mute" id="mute" aria-label="sound"><i class="fa-solid fa-volume-high"></i></button>
+  <div class="progress" id="progress"></div>
+</section>
+
+<section class="screen off" id="end">
+  <div class="glow"></div>
+  <div class="kick" data-i="kick"></div>
+  <div class="names" id="names2"></div>
+  <div class="letter" id="letter"></div>
+  <div class="acts"><button class="w" id="again"><i class="fa-solid fa-rotate-right"></i><span data-i="again"></span></button><button id="share"><i class="fa-solid fa-share-nodes"></i><span data-i="share"></span></button></div>
+  <div class="made">Nexus Moment</div>
+</section>
+
+<script>
+/* Each gift is a JSON file in moments/ (the NFC card opens ?m=<name>).
+   A moment plays either a video ("video") or photos with music ("photos" + "music"). */
+const T = {
+  uz:{kick:"Siz uchun lahza",hint:"Bosing — sizga sovg'a bor",again:"Yana ko'rish",share:"Ulashish",missing:"Bu lahza topilmadi. Kartani qayta tegizib ko'ring."},
+  ru:{kick:"Момент для тебя",hint:"Нажми — для тебя подарок",again:"Смотреть ещё",share:"Поделиться",missing:"Этот момент не найден. Приложите карту ещё раз."}
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let lang = (() => { try { return localStorage.getItem('nx_mo_lang') || ''; } catch(e){ return ''; } })();
+let M = null, media = null, audio = null, slideTimer = null;
+
+function render(){
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i]').forEach(el => el.textContent = t[el.dataset.i]);
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  if (!M) return;
+  const names = `${esc(M.names[0])}<i>❤</i>${esc(M.names[1])}`;
+  $('names').innerHTML = $('names2').innerHTML = names;
+  $('date').textContent = M.date || '';
+  $('letter').textContent = (M.message && (M.message[lang] || M.message.uz || M.message.ru)) || '';
+  $('title').innerHTML = `${esc(M.names[0])} & ${esc(M.names[1])}<small>${esc(M.date || '')}</small>`;
+}
+const show = id => { ['intro', 'film', 'end'].forEach(s => $(s).classList.toggle('off', s !== id)); document.querySelector('.lang').hidden = id === 'film'; };
+
+async function load(){
+  const slug = (new URLSearchParams(location.search).get('m') || 'demo').replace(/[^a-z0-9-]/gi, '');
+  try {
+    const r = await fetch(`moments/${slug}.json`, { cache: 'no-cache' });
+    if (!r.ok) throw 0;
+    M = await r.json();
+    if (!lang) lang = M.lang || 'uz';
+  } catch(e){ if (!lang) lang = 'uz'; $('err').textContent = T[lang].missing; $('play').hidden = true; }
+  render();
+  if (M && M.video){   // start loading early so the tap plays at once
+    media = document.createElement('video');
+    Object.assign(media, { playsInline: true, preload: 'auto' });
+    // MP4 (H.264) for iPhone, WebM as a second choice for browsers without H.264
+    media.innerHTML = `<source src="moments/${M.video}" type="video/mp4">` + (M.webm ? `<source src="moments/${M.webm}" type="video/webm">` : '');
+    if (M.poster) media.poster = `moments/${M.poster}`;
+    media.setAttribute('playsinline', '');
+    $('film').prepend(media);
+  }
+}
+
+function play(){
+  show('film'); $('title').classList.remove('on');
+  setTimeout(() => $('title').classList.add('on'), 900);
+  setTimeout(() => $('title').classList.remove('on'), 5200);
+  if (media){
+    media.currentTime = 0; media.muted = false; media.play().catch(() => { media.muted = true; media.play(); });
+    media.ontimeupdate = () => $('progress').style.width = (media.currentTime / (media.duration || 1) * 100) + '%';
+    media.onended = finish;
+  } else if (M.photos){ playPhotos(); }
+}
+function playPhotos(){
+  let box = $('film').querySelector('.slides');
+  if (!box){ box = document.createElement('div'); box.className = 'slides'; box.innerHTML = M.photos.map(p => `<div style="background-image:url('moments/${encodeURI(p)}')"></div>`).join(''); $('film').prepend(box); }
+  if (M.music){ audio = audio || new Audio(`moments/${M.music}`); audio.currentTime = 0; audio.play().catch(() => {}); }
+  const slides = [...box.children], each = (M.seconds || 15) * 1000 / slides.length, start = Date.now();
+  let i = 0; slides.forEach(s => s.classList.remove('on')); slides[0].classList.add('on');
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => {
+    const t = Date.now() - start; $('progress').style.width = Math.min(100, t / ((M.seconds || 15) * 10)) + '%';
+    const k = Math.min(slides.length - 1, Math.floor(t / each));
+    if (k !== i){ slides[i].classList.remove('on'); slides[k].classList.add('on'); i = k; }
+    if (t >= (M.seconds || 15) * 1000){ clearInterval(slideTimer); finish(); }
+  }, 100);
+}
+function finish(){ if (audio){ let v = 1; const f = setInterval(() => { v -= .1; audio.volume = Math.max(0, v); if (v <= 0){ clearInterval(f); audio.pause(); audio.volume = 1; } }, 120); } show('end'); }
+
+$('play').onclick = play;
+$('again').onclick = play;
+$('mute').onclick = () => { const m = media || audio; if (!m) return; m.muted = !m.muted; $('mute').innerHTML = `<i class="fa-solid fa-volume-${m.muted ? 'xmark' : 'high'}"></i>`; };
+$('share').onclick = async () => { if (navigator.share) { try { await navigator.share({ title: 'Nexus Moment', url: location.href }); } catch(e){} } };
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; try { localStorage.setItem('nx_mo_lang', lang); } catch(e){} render(); });
+load();
+</script>
+</body>
+</html>
