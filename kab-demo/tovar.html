@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Товары — K.A.B cosmetics</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1d1719">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../fa/all.min.css">
+<style>
+:root{--bg:#f6f3f4;--ink:#1d1719;--muted:#7d7175;--pink:#e2789a;--pink-dk:#c95479;--blush:#fdeef2;--line:#ebe3e5;--ok:#2e9e6b;--bad:#b5473a}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;line-height:1.5;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;transition:.2s}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#000}.btn-dark:disabled{opacity:.5}
+.btn-soft{background:#fff;border:1px solid var(--line)}.btn-soft:hover{border-color:#cfc3c7}
+h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:700}
+
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lbox{width:min(380px,100%);background:#fff;border-radius:24px;padding:30px;box-shadow:0 40px 80px -40px rgba(80,30,50,.4);text-align:center}
+.lbox h1{font-size:32px}.lbox p{color:var(--muted);font-size:14px;margin:4px 0 18px}
+.lbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px;text-align:center;font-size:18px;letter-spacing:.2em;outline:0}
+.lbox input:focus{border-color:var(--pink)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+
+.wrap{max-width:1000px;margin:0 auto;padding:20px 16px 60px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:36px;line-height:1}.top small{display:block;color:var(--muted);font:500 14px Manrope,sans-serif;margin-top:4px}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.row.off{opacity:.55}
+.ph{width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--blush);display:grid;place-items:center}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover}
+.row b{display:block}.row .m{color:var(--muted);font-size:13px}
+.row .acts{display:flex;gap:6px}
+.row .acts .btn{padding:9px 12px}
+.empty{text-align:center;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:16px;padding:40px 16px}
+
+.shade{position:fixed;inset:0;background:rgba(29,23,25,.45);opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.shade.on{opacity:1;pointer-events:auto}
+.modal{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:21;pointer-events:none;opacity:0;transition:.2s}
+.modal.on{opacity:1;pointer-events:auto}
+.mbox{width:min(640px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:22px;padding:24px}
+.mbox h2{font-size:30px;margin-bottom:12px}
+.fld{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:12px}
+.fld input,.fld select,.fld textarea{display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0;color:var(--ink);font-weight:500;background:#fff}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--pink)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lang{font-size:11px;background:var(--blush);color:var(--pink-dk);padding:1px 6px;border-radius:6px;margin-left:4px}
+.photo{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.photo .ph{width:96px;height:96px;border-radius:16px}
+.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:14px}
+.chk input{width:18px;height:18px;accent-color:var(--pink)}
+.foot{display:flex;gap:10px;margin-top:6px}.foot .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;font-size:14px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:560px){.f2{grid-template-columns:1fr}.row{grid-template-columns:56px 1fr}.row .acts{grid-column:1/-1}.row .acts .btn{flex:1}.ph{width:56px;height:56px}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lbox" id="lform">
+    <h1>Товары</h1>
+    <p>Страница разработчика. Вход по OWNER_PIN.</p>
+    <input id="pin" type="password" autocomplete="current-password" aria-label="PIN">
+    <button class="btn btn-dark" style="width:100%" type="submit">Войти</button>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <h1>Товары K.A.B<small id="count"></small></h1>
+    <div style="display:flex;gap:8px"><a class="btn btn-soft" href="index.html" target="_blank" rel="noopener"><i class="fa-solid fa-store"></i>Магазин</a>
+      <button class="btn btn-dark" data-new><i class="fa-solid fa-plus"></i>Добавить товар</button></div>
+  </div>
+  <div class="list" id="list"></div>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BADGES = [['', 'Без метки'], ['hit', 'Хит'], ['new', 'Новинка'], ['premium', 'Премиум'], ['gift', 'Подарок']];
+let PIN = '', list = [], photo = null;   // photo: address of the picture in the open editor
+try { PIN = sessionStorage.getItem('kab_owner') || ''; } catch (e) {}
+
+function toast(s){ const el = $('toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('on'), 2200); }
+const fetchList = () => KAB.call('/settings').then(st => list = (st && Array.isArray(st.custom)) ? st.custom : []);
+
+/* ---------- login ---------- */
+async function login(pin){
+  await KAB.call('/owner', { pin });
+  PIN = pin; try { sessionStorage.setItem('kab_owner', pin); } catch (e) {}
+  await fetchList();
+  $('login').hidden = true; $('app').hidden = false; draw();
+}
+$('lform').addEventListener('submit', e => {
+  e.preventDefault();
+  login($('pin').value.trim()).catch(er => {
+    toast(er.status === 401 ? 'Неверный PIN' : 'Сервер недоступен');
+    $('lform').classList.remove('shake'); void $('lform').offsetWidth; $('lform').classList.add('shake'); $('pin').value = '';
+  });
+});
+if (PIN) login(PIN).catch(() => $('pin').focus()); else $('pin').focus();
+
+/* ---------- list ---------- */
+function draw(){
+  const C = KAB.catalog({ custom: list });
+  $('count').textContent = C.length ? `${C.length} шт., на сайте ${C.filter(p => !p.hidden).length}` : '';
+  $('list').innerHTML = C.length ? C.map(p => `<div class="row${p.hidden ? ' off' : ''}">
+    <div class="ph">${KAB.pic(p, 120)}</div>
+    <div><b>${esc(p.name.ru)}</b><span class="m">${KAB.categories.find(c => c.id === p.cat)?.ru || ''} · ${KAB.fmt(p.price)} · остаток ${p.stock}${p.hidden ? ' · скрыт' : ''}</span></div>
+    <div class="acts"><button class="btn btn-soft" data-vis="${p.id}" title="${p.hidden ? 'Показать' : 'Скрыть'}"><i class="fa-solid fa-eye${p.hidden ? '' : '-slash'}"></i></button>
+      <button class="btn btn-soft" data-edit="${p.id}" title="Изменить"><i class="fa-solid fa-pen"></i></button>
+      <button class="btn btn-soft" data-del="${p.id}" title="Удалить" style="color:var(--bad)"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')
+    : '<div class="empty"><i class="fa-solid fa-box-open" style="font-size:30px;color:var(--pink)"></i><p style="margin-top:8px">Товаров пока нет. Нажмите «Добавить товар».</p></div>';
+}
+
+// every change re-reads the server first, so stock sold in the meantime is not overwritten
+async function change(fn, ok){
+  try { await fetchList(); fn(list); await KAB.call('/settings', { method: 'PUT', pin: PIN, body: { custom: list } }); draw(); toast(ok); return true; }
+  catch (er){ toast(er.status === 401 ? 'PIN больше не подходит, войдите снова' : 'Не удалось сохранить: ' + er.message); return false; }
+}
+const ours = url => url && url.startsWith(KAB.API.replace(/\/$/, '') + '/img/');
+const dropImg = url => { if (ours(url)) KAB.call('/img/' + url.split('/').pop(), { method: 'DELETE', pin: PIN }).catch(() => {}); };
+
+/* ---------- editor ---------- */
+function edit(id){
+  const p = list.find(x => x.id === id) || { cat: 'perfume', name: {}, sub: {}, desc: {}, price: '', stock: 10, badge: '', hidden: false };
+  photo = p.img || null;
+  const tr = (key, label, area) => `<div class="f2">${['ru', 'uz'].map(l => `<label class="fld">${label}<span class="lang">${l.toUpperCase()}</span>
+    ${area ? `<textarea id="${key}_${l}" rows="3">${esc(p[key][l])}</textarea>` : `<input id="${key}_${l}" value="${esc(p[key][l])}">`}</label>`).join('')}</div>`;
+  $('mbox').innerHTML = `<h2>${p.id ? 'Изменить товар' : 'Новый товар'}</h2>
+    <div class="photo"><div class="ph" id="eph"></div><div><label class="btn btn-soft"><i class="fa-solid fa-camera"></i>Выбрать фото<input type="file" id="eFile" accept="image/*" hidden></label>
+      <p style="color:var(--muted);font-size:12px;margin-top:6px">Фото сожмётся до 900 px автоматически</p></div></div>
+    ${tr('name', 'Название')}${tr('sub', 'Подзаголовок (объём, тип)')}${tr('desc', 'Описание', true)}
+    <div class="f2"><label class="fld">Категория<select id="eCat">${KAB.categories.map(c => `<option value="${c.id}"${p.cat === c.id ? ' selected' : ''}>${c.ru}</option>`).join('')}</select></label>
+      <label class="fld">Метка<select id="eBadge">${BADGES.map(([v, n]) => `<option value="${v}"${(p.badge || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    <div class="f2"><label class="fld">Цена, сум<input id="ePrice" type="number" min="0" step="1000" value="${p.price}"></label>
+      <label class="fld">Остаток, шт<input id="eStock" type="number" min="0" value="${p.stock}"></label></div>
+    <label class="chk"><input type="checkbox" id="eHidden"${p.hidden ? ' checked' : ''}>Скрыть с сайта</label>
+    <div class="foot"><button class="btn btn-soft" data-close>Отмена</button><button class="btn btn-dark" data-save="${p.id || 0}">Сохранить</button></div>`;
+  drawPhoto();
+  $('shade').classList.add('on'); $('modal').classList.add('on');
+}
+function drawPhoto(){
+  const look = KAB.LOOK[$('eCat') ? $('eCat').value : 'perfume'];
+  $('eph').innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : KAB.art(look[0], look[1][0], look[1][1], 'ed');
+}
+function closeM(){ $('shade').classList.remove('on'); $('modal').classList.remove('on'); }
+
+// shrink to 900 px JPEG so it stays well under the server's 400 KB limit
+function shrink(file){
+  return new Promise((ok, bad) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 900 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      let q = .85, data = c.toDataURL('image/jpeg', q);
+      while (data.length * .75 > 380 * 1024 && q > .4){ q -= .1; data = c.toDataURL('image/jpeg', q); }
+      ok(data.split(',')[1]);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('это не картинка')); };
+    img.src = url;
+  });
+}
+async function upload(file){
+  $('eph').innerHTML = '<i class="fa-solid fa-spinner fa-spin" style="color:var(--pink)"></i>';
+  try {
+    const r = await KAB.call('/img', { method: 'POST', pin: PIN, body: { data: await shrink(file) } });
+    photo = r.url; toast('Фото загружено');
+  } catch (er){ toast('Фото не загрузилось: ' + er.message); }
+  drawPhoto();
+}
+
+async function save(id){
+  const v = k => ({ ru: $(k + '_ru').value.trim(), uz: $(k + '_uz').value.trim() || $(k + '_ru').value.trim() });
+  const p = { cat: $('eCat').value, name: v('name'), sub: v('sub'), desc: v('desc'), price: Math.max(0, Math.round(+$('ePrice').value || 0)),
+    stock: Math.max(0, Math.round(+$('eStock').value || 0)), badge: $('eBadge').value, hidden: $('eHidden').checked, img: photo || '' };
+  if (!p.name.ru || !p.price){ toast('Укажите название и цену'); return; }
+  $('mbox').querySelector('[data-save]').disabled = true;
+  let old = null;
+  const done = await change(L => {
+    const cur = L.find(x => x.id === id);
+    if (cur){ old = cur.img; Object.assign(cur, p); }
+    else L.push({ id: Math.max(100, ...L.map(x => x.id)) + 1, ...p });   // ids from 101, so old demo reviews never attach to new products
+  }, id ? 'Сохранено — уже на сайте' : 'Товар добавлен на сайт');
+  if (done){ if (old && old !== p.img) dropImg(old); closeM(); }
+  else $('mbox').querySelector('[data-save]').disabled = false;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-new],[data-edit],[data-del],[data-vis],[data-save],[data-close]'); if (!el) return;
+  const d = el.dataset;
+  if ('new' in d) edit(0);
+  else if (d.edit) edit(+d.edit);
+  else if (d.vis) change(L => { const p = L.find(x => x.id === +d.vis); if (p) p.hidden = !p.hidden; }, 'Видимость изменена');
+  else if (d.del){ const p = list.find(x => x.id === +d.del); if (!p || !confirm(`Удалить «${p.name.ru}» с сайта?`)) return;
+    change(L => { const i = L.findIndex(x => x.id === p.id); if (i >= 0) L.splice(i, 1); }, 'Товар удалён').then(ok => ok && dropImg(p.img)); }
+  else if (d.save !== undefined) save(+d.save);
+  else if ('close' in d) closeM();
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'eFile' && e.target.files[0]) upload(e.target.files[0]);
+  if (e.target.id === 'eCat' && !photo) drawPhoto();
+});
+$('shade').addEventListener('click', closeM);
+addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+</script>
+</body>
+</html>

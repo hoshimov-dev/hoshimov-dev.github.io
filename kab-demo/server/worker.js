@@ -4,12 +4,17 @@
    order to the shop's Telegram through a bot. Secrets live in Cloudflare, never in this file:
      BOT_TOKEN  — token from @BotFather
      ADMIN_PIN  — PIN for the admin panel and for linking Telegram (defaults to 1234)
+     OWNER_PIN  — the developer's PIN for the catalogue page (tovar.html); without it nobody can change products
 
    Routes
      GET    /                    health check
-     GET    /settings            prices, stock, visibility, delivery zones (public)
-     PUT    /settings            save them                         (PIN)
-     POST   /order               place an order, notify Telegram
+     GET    /settings            the catalogue {custom: [products]} (public)
+     PUT    /settings            save it                           (OWNER_PIN)
+     GET    /owner               check the OWNER_PIN               (OWNER_PIN)
+     POST   /img                 upload a product photo {data: base64 JPEG}, returns {url}  (OWNER_PIN)
+     GET    /img/:id             the photo
+     DELETE /img/:id             delete a photo                    (OWNER_PIN)
+     POST   /order               place an order (delivery priced by distance), notify Telegram
      POST   /order/:no/paid      mark a demo online payment as paid
      GET    /orders              list orders                       (PIN)
      PATCH  /orders/:no          change status {status}            (PIN)
@@ -24,7 +29,10 @@
 */
 
 const STATUS = { new: 'Новый', paid: 'Оплачен', packing: 'Собирается', shipping: 'В пути', done: 'Выполнен', cancelled: 'Отменён' };
-const ZONES = { chirchiq: 'Чирчик', tashkent: 'Ташкент', region: 'Ташкентская область', country: 'Другие регионы', pickup: 'Самовывоз: Chirchiq bozor' };
+const ZONES = { courier: 'Доставка курьером', pickup: 'Самовывоз: Chirchiq bozor' };
+// delivery = BASE + PER_KM for every started kilometre from the shop (straight line); keep in sync with KAB.delivery in data.js
+const SHOP = { lat: 41.4689, lng: 69.5822 }, BASE = 7000, PER_KM = 5000;
+const MAX_IMG = 400 * 1024;
 const PAYS = { payme: 'Payme', click: 'Click', uzum: 'Uzum Bank', cash: 'Наличными при получении', card: 'Переводом на карту' };
 const MAX_ORDERS = 500, MAX_REVIEWS = 1000, MAX_WAITING = 100;
 
@@ -38,6 +46,12 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), { status
 const fail = (msg, status = 400) => json({ error: msg }, status);
 const pinOf = env => String(env.ADMIN_PIN || '1234');
 const authed = (req, env) => req.headers.get('X-Pin') === pinOf(env);
+const owner = (req, env) => !!env.OWNER_PIN && req.headers.get('X-Pin') === String(env.OWNER_PIN);
+const kmTo = (lat, lng) => {
+  const R = 6371, r = x => x * Math.PI / 180, a = Math.sin(r(lat - SHOP.lat) / 2) ** 2 + Math.cos(r(SHOP.lat)) * Math.cos(r(lat)) * Math.sin(r(lng - SHOP.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+};
+const shipFor = km => BASE + PER_KM * Math.ceil(km);
 const esc = s => String(s ?? '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const money = n => Math.round(+n || 0).toLocaleString('ru-RU').replace(/ |,/g, ' ') + ' сум';
 const str = (v, max) => String(v ?? '').trim().slice(0, max);
@@ -65,23 +79,34 @@ function orderText(o, title){
   const paid = ['paid', 'packing', 'shipping', 'done'].includes(o.status);
   return [`🛍 <b>${title} #${o.no}</b>${paid ? ' — ✅ оплачен' : ''}`,
     `👤 ${esc(o.name)}, ${esc(o.phone)}`,
-    `📍 ${esc(ZONES[o.zone] || o.zone)}${o.address ? ', ' + esc(o.address) : ''}`,
+    `📍 ${esc(ZONES[o.zone] || o.zone)}${o.km ? ` (${o.km} км)` : ''}${o.address ? ', ' + esc(o.address) : ''}`,
+    o.lat ? `🗺 https://maps.google.com/?q=${o.lat},${o.lng}` : '',
     ...o.items.map(i => `• ${esc(i.name)} × ${i.q} — ${money(i.price * i.q)}`),
-    o.discount ? `🎟 Скидка${o.promo ? ' ' + esc(o.promo) : ''}: −${money(o.discount)}` : '',
     `🚚 Доставка: ${o.ship ? money(o.ship) : 'бесплатно'}`,
     `💰 <b>Итого: ${money(o.total)}</b> · ${esc(PAYS[o.pay] || o.pay)}`,
     o.comment ? `💬 ${esc(o.comment)}` : ''].filter(Boolean).join('\n');
 }
 
-function cleanOrder(b){
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => ({ id: +i.id || 0, q: Math.max(1, Math.min(99, +i.q || 1)), price: Math.max(0, +i.price || 0), name: str(i.name, 120) }));
+// prices and delivery come from the server's catalogue and the customer's location, never from the browser
+function cleanOrder(b, catalog){
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => {
+    const p = catalog.find(x => x.id === +i.id);
+    if (!p || p.hidden) throw new Error('product is no longer sold');
+    return { id: p.id, q: Math.max(1, Math.min(99, +i.q || 1)), price: +p.price || 0, name: str(p.name && p.name.ru, 120) };
+  });
   if (!items.length) throw new Error('empty order');
   const name = str(b.name, 80), phone = str(b.phone, 30);
   if (!name || phone.replace(/\D/g, '').length < 9) throw new Error('name and phone are required');
+  const zone = b.zone === 'pickup' ? 'pickup' : 'courier';
+  let lat = 0, lng = 0, km = 0, ship = 0;
+  if (zone === 'courier'){
+    lat = +b.lat; lng = +b.lng;
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180) || (!lat && !lng)) throw new Error('delivery location is required');
+    km = Math.round(kmTo(lat, lng) * 10) / 10; ship = shipFor(km);
+  }
   const sum = items.reduce((a, i) => a + i.price * i.q, 0);
-  const discount = Math.max(0, Math.min(sum, +b.discount || 0)), ship = Math.max(0, +b.ship || 0);
-  return { name, phone, zone: str(b.zone, 20), address: str(b.address, 200), comment: str(b.comment, 300), pay: str(b.pay, 20), promo: str(b.promo, 20) || null,
-    items, sum, discount, ship, total: sum - discount + ship };
+  return { name, phone, zone, lat, lng, km, address: str(b.address, 200), comment: str(b.comment, 300), pay: str(b.pay, 20),
+    items, sum, ship, total: sum + ship };
 }
 
 function cleanReview(b){
@@ -102,14 +127,40 @@ export default {
 
       if (path === '/settings' && M === 'GET') return json(await getJSON(env, 'settings', null));
       if (path === '/settings' && M === 'PUT'){
-        if (!authed(req, env)) return fail('wrong PIN', 401);
+        if (!owner(req, env)) return fail('wrong PIN', 401);
         const b = await req.json();
-        await putJSON(env, 'settings', { products: b.products || [], zones: b.zones || [], custom: b.custom || [], at: Date.now() });
+        await putJSON(env, 'settings', { custom: Array.isArray(b.custom) ? b.custom : [], at: Date.now() });
         return json({ ok: true });
+      }
+      if (path === '/owner' && M === 'GET') return owner(req, env) ? json({ ok: true }) : fail('wrong PIN', 401);
+
+      if (path === '/img' && M === 'POST'){
+        if (!owner(req, env)) return fail('wrong PIN', 401);
+        const { data } = await req.json();
+        const bytes = Uint8Array.from(atob(String(data || '')), c => c.charCodeAt(0));
+        if (!bytes.length || bytes.length > MAX_IMG) return fail('photo must be under 400 KB');
+        const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+        await env.KAB.put('img:' + id, bytes);
+        return json({ id, url: `${url.origin}/img/${id}` }, 201);
+      }
+      const im = path.match(/^\/img\/([a-z0-9]+)$/);
+      if (im && M === 'GET'){
+        const v = await env.KAB.get('img:' + im[1], 'arrayBuffer');
+        if (!v) return fail('not found', 404);
+        return new Response(v, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', ...cors } });
+      }
+      if (im && M === 'DELETE'){
+        if (!owner(req, env)) return fail('wrong PIN', 401);
+        await env.KAB.delete('img:' + im[1]); return json({ ok: true });
       }
 
       if (path === '/order' && M === 'POST'){
-        const o = cleanOrder(await req.json());
+        const settings = await getJSON(env, 'settings', {});
+        const catalog = Array.isArray(settings.custom) ? settings.custom : [];
+        const o = cleanOrder(await req.json(), catalog);
+        // take what was sold off the stock
+        o.items.forEach(i => { const p = catalog.find(x => x.id === i.id); if (p) p.stock = Math.max(0, (+p.stock || 0) - i.q); });
+        await putJSON(env, 'settings', { ...settings, custom: catalog });
         const no = (await getJSON(env, 'nextNo', 1048)); await putJSON(env, 'nextNo', no + 1);
         Object.assign(o, { no, at: Date.now(), status: 'new' });
         const orders = await getJSON(env, 'orders', []); orders.push(o); await putJSON(env, 'orders', orders.slice(-MAX_ORDERS));
