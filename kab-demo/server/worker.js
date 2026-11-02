@@ -92,7 +92,9 @@ function cleanOrder(b, catalog){
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 50).map(i => {
     const p = catalog.find(x => x.id === +i.id);
     if (!p || p.hidden) throw new Error('product is no longer sold');
-    return { id: p.id, q: Math.max(1, Math.min(99, +i.q || 1)), price: +p.price || 0, name: str(p.name && p.name.ru, 120) };
+    // a product with volumes (30 / 50 / 100 ml) is priced by the chosen one
+    const vs = Array.isArray(p.variants) && p.variants.length ? p.variants : null, v = vs ? vs[+i.v] || vs[0] : null;
+    return { id: p.id, q: Math.max(1, Math.min(99, +i.q || 1)), price: v ? +v.price || 0 : +p.price || 0, name: str((p.name && p.name.ru) + (v ? ' · ' + v.ru : ''), 120) };
   });
   if (!items.length) throw new Error('empty order');
   const name = str(b.name, 80), phone = str(b.phone, 30);

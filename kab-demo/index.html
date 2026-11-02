@@ -859,7 +859,7 @@ async function placeOrder(){
   const tt = totals();
   S = KAB.load();
   let order = { at: Date.now(), name: co.name, phone: co.phone, zone: co.zone, lat: courier ? co.lat : 0, lng: courier ? co.lng : 0, km: tt.km, address: courier ? co.addr : '', comment: co.comment,
-    pay: co.pay, status: 'new', items: cart.map(i => ({ id: i.id, q: i.q, price: linePrice(i), name: lineName(i) })), sum: tt.sub, ship: tt.ship, total: tt.total };
+    pay: co.pay, status: 'new', items: cart.map(i => ({ id: i.id, v: i.v, q: i.q, price: linePrice(i), name: lineName(i) })), sum: tt.sub, ship: tt.ship, total: tt.total };
   if (KAB.API){
     // live mode: the server numbers the order, stores it and sends it to the shop's Telegram
     const btn = $('place'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';

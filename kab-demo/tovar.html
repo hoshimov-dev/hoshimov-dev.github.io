@@ -55,6 +55,8 @@ h1,h2,h3{font-family:'Cormorant Garamond',serif;font-weight:700}
 .lang{font-size:11px;background:var(--blush);color:var(--pink-dk);padding:1px 6px;border-radius:6px;margin-left:4px}
 .photo{display:flex;gap:14px;align-items:center;margin-bottom:14px}
 .photo .ph{width:96px;height:96px;border-radius:16px}
+.vrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.vrow input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;outline:0;min-width:0}.vrow input:focus{border-color:var(--pink)}
 .chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px;margin-bottom:14px}
 .chk input{width:18px;height:18px;accent-color:var(--pink)}
 .foot{display:flex;gap:10px;margin-top:6px}.foot .btn{flex:1}
@@ -120,7 +122,7 @@ function draw(){
   $('count').textContent = C.length ? `${C.length} шт., на сайте ${C.filter(p => !p.hidden).length}` : '';
   $('list').innerHTML = C.length ? C.map(p => `<div class="row${p.hidden ? ' off' : ''}">
     <div class="ph">${KAB.pic(p, 120)}</div>
-    <div><b>${esc(p.name.ru)}</b><span class="m">${KAB.categories.find(c => c.id === p.cat)?.ru || ''} · ${KAB.fmt(p.price)} · остаток ${p.stock}${p.hidden ? ' · скрыт' : ''}</span></div>
+    <div><b>${esc(p.name.ru)}</b><span class="m">${KAB.categories.find(c => c.id === p.cat)?.ru || ''} · ${p.variants && p.variants.length ? p.variants.map(v => `${esc(v.ru)} — ${KAB.fmt(v.price)}`).join(', ') : KAB.fmt(p.price)} · остаток ${p.stock}${p.hidden ? ' · скрыт' : ''}</span></div>
     <div class="acts"><button class="btn btn-soft" data-vis="${p.id}" title="${p.hidden ? 'Показать' : 'Скрыть'}"><i class="fa-solid fa-eye${p.hidden ? '' : '-slash'}"></i></button>
       <button class="btn btn-soft" data-edit="${p.id}" title="Изменить"><i class="fa-solid fa-pen"></i></button>
       <button class="btn btn-soft" data-del="${p.id}" title="Удалить" style="color:var(--bad)"><i class="fa-solid fa-trash"></i></button></div></div>`).join('')
@@ -147,13 +149,22 @@ function edit(id){
     ${tr('name', 'Название')}${tr('sub', 'Подзаголовок (объём, тип)')}${tr('desc', 'Описание', true)}
     <div class="f2"><label class="fld">Категория<select id="eCat">${KAB.categories.map(c => `<option value="${c.id}"${p.cat === c.id ? ' selected' : ''}>${c.ru}</option>`).join('')}</select></label>
       <label class="fld">Метка<select id="eBadge">${BADGES.map(([v, n]) => `<option value="${v}"${(p.badge || '') === v ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    <div class="f2"><label class="fld">Цена, сум<input id="ePrice" type="number" min="0" step="1000" value="${p.price}"></label>
+    <div class="f2"><label class="fld">Цена, сум${p.variants && p.variants.length ? ' <small style="font-weight:500">(берётся меньшая из объёмов)</small>' : ''}<input id="ePrice" type="number" min="0" step="1000" value="${p.price}"></label>
       <label class="fld">Остаток, шт<input id="eStock" type="number" min="0" value="${p.stock}"></label></div>
+    <div class="fld" style="margin-bottom:6px">Объёмы и цены <small style="font-weight:500">— если у товара несколько вариантов, например 30 / 50 / 100 мл</small></div>
+    <div id="vars">${(p.variants || []).map(varRow).join('')}</div>
+    <button type="button" class="btn btn-soft" data-addvar style="margin-bottom:14px"><i class="fa-solid fa-plus"></i>Добавить объём</button>
     <label class="chk"><input type="checkbox" id="eHidden"${p.hidden ? ' checked' : ''}>Скрыть с сайта</label>
     <div class="foot"><button class="btn btn-soft" data-close>Отмена</button><button class="btn btn-dark" data-save="${p.id || 0}">Сохранить</button></div>`;
   drawPhoto();
   $('shade').classList.add('on'); $('modal').classList.add('on');
 }
+const varRow = (v = {}) => `<div class="vrow"><input class="vlab" placeholder="50 мл" value="${esc(v.ru || '')}" aria-label="Объём">
+  <input class="vprice" type="number" min="0" step="1000" placeholder="Цена, сум" value="${v.price || ''}" aria-label="Цена">
+  <button type="button" class="btn btn-soft" data-delvar aria-label="Удалить объём" style="color:var(--bad)"><i class="fa-solid fa-xmark"></i></button></div>`;
+// the label is typed once; the Uzbek version only swaps "мл" for "ml"
+const readVars = () => [...document.querySelectorAll('.vrow')].map(r => ({ ru: r.querySelector('.vlab').value.trim(), price: Math.max(0, Math.round(+r.querySelector('.vprice').value || 0)) }))
+  .filter(v => v.ru && v.price).map(v => ({ ru: v.ru, uz: v.ru.replace(/мл/gi, 'ml').replace(/л\b/gi, 'l'), price: v.price }));
 function drawPhoto(){
   const look = KAB.LOOK[$('eCat') ? $('eCat').value : 'perfume'];
   $('eph').innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : KAB.art(look[0], look[1][0], look[1][1], 'ed');
@@ -189,13 +200,15 @@ async function upload(file){
 async function save(id){
   const v = k => ({ ru: $(k + '_ru').value.trim(), uz: $(k + '_uz').value.trim() || $(k + '_ru').value.trim() });
   const p = { cat: $('eCat').value, name: v('name'), sub: v('sub'), desc: v('desc'), price: Math.max(0, Math.round(+$('ePrice').value || 0)),
-    stock: Math.max(0, Math.round(+$('eStock').value || 0)), badge: $('eBadge').value, hidden: $('eHidden').checked, img: photo || '' };
-  if (!p.name.ru || !p.price){ toast('Укажите название и цену'); return; }
+    stock: Math.max(0, Math.round(+$('eStock').value || 0)), badge: $('eBadge').value, hidden: $('eHidden').checked, img: photo || '', variants: readVars() };
+  if (p.variants.length) p.price = Math.min(...p.variants.map(v => v.price));   // cards show "from" the cheapest volume
+  else delete p.variants;
+  if (!p.name.ru || !p.price){ toast('Укажите название и цену (или объёмы с ценами)'); return; }
   $('mbox').querySelector('[data-save]').disabled = true;
   let old = null;
   const done = await change(L => {
     const cur = L.find(x => x.id === id);
-    if (cur){ old = cur.img; Object.assign(cur, p); }
+    if (cur){ old = cur.img; delete cur.variants; Object.assign(cur, p); }
     else L.push({ id: Math.max(100, ...L.map(x => x.id)) + 1, ...p });   // ids from 101, so old demo reviews never attach to new products
   }, id ? 'Сохранено — уже на сайте' : 'Товар добавлен на сайт');
   if (done){ if (old && old !== p.img) dropImg(old); closeM(); }
@@ -204,9 +217,11 @@ async function save(id){
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-new],[data-edit],[data-del],[data-vis],[data-save],[data-close]'); if (!el) return;
+  const el = e.target.closest('[data-new],[data-edit],[data-del],[data-vis],[data-save],[data-close],[data-addvar],[data-delvar]'); if (!el) return;
   const d = el.dataset;
-  if ('new' in d) edit(0);
+  if ('addvar' in d){ $('vars').insertAdjacentHTML('beforeend', varRow()); $('vars').lastElementChild.querySelector('input').focus(); }
+  else if ('delvar' in d) el.closest('.vrow').remove();
+  else if ('new' in d) edit(0);
   else if (d.edit) edit(+d.edit);
   else if (d.vis) change(L => { const p = L.find(x => x.id === +d.vis); if (p) p.hidden = !p.hidden; }, 'Видимость изменена');
   else if (d.del){ const p = list.find(x => x.id === +d.del); if (!p || !confirm(`Удалить «${p.name.ru}» с сайта?`)) return;
