@@ -177,9 +177,7 @@ main{padding:26px 30px 60px;min-width:0}
     <nav class="menu">
       <a href="#dash" data-p="dash"><i class="fa-solid fa-chart-pie"></i>Обзор</a>
       <a href="#orders" data-p="orders"><i class="fa-solid fa-receipt"></i>Заказы<em id="newN"></em></a>
-      <a href="#products" data-p="products"><i class="fa-solid fa-box-open"></i>Товары</a>
       <a href="#reviews" data-p="reviews"><i class="fa-solid fa-star"></i>Отзывы<em id="revN"></em></a>
-      <a href="#delivery" data-p="delivery"><i class="fa-solid fa-truck-fast"></i>Доставка</a>
       <a href="#settings" data-p="settings"><i class="fa-solid fa-gear"></i>Настройки</a>
     </nav>
     <div class="side-foot">
@@ -212,19 +210,17 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const fmt = n => KAB.fmt(n);
 const STAT = Object.fromEntries(KAB.statuses.map(s => [s.id, s]));
 const PAY = Object.fromEntries(KAB.payments.map(p => [p.id, p.name || p.ru]));
-const ZONE = Object.fromEntries(KAB.zones.map(z => [z.id, z.ru]));
-let S = KAB.load(), page = 'dash', ofilter = 'all', oq = '', pq = '';
+const ZONES = Object.fromEntries(KAB.zones.map(z => [z.id, z.ru]));
+const ZONE = new Proxy(ZONES, { get: (z, id) => z[id] || 'Доставка' });   // older orders used city zones
+let S = KAB.load(), page = 'dash', ofilter = 'all', oq = '';
 // live mode (KAB.API set): orders and settings live on the server and are shared by every device
 const LIVE = !!KAB.API;
 let PIN = '', remote = [];
 try { PIN = sessionStorage.getItem('kab_pin') || ''; } catch (er) {}
 let rv = [], rvErr = false, rvInit = false, rfilter = 'wait';   // reviews; rvErr = the server has no review routes yet
 const load = () => { S = KAB.load(); if (LIVE) S.orders = remote; else rv = S.reviews = S.reviews || []; return S; };
-let saveTm;
-const save = () => {
-  KAB.save(S);
-  if (LIVE){ clearTimeout(saveTm); saveTm = setTimeout(() => KAB.call('/settings', { method: 'PUT', pin: PIN, body: { products: S.products, zones: S.zones, custom: S.custom || [] } }).catch(() => toast('Не удалось сохранить на сервере')), 400); }
-};
+// the catalogue is edited only on tovar.html; here only orders and reviews change
+const save = () => KAB.save(S);
 const stTag = id => `<span class="st" style="color:${STAT[id].color};background:${STAT[id].color}18">${STAT[id].ru}</span>`;
 const when = ts => { const d = new Date(ts); return d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }); };
 const revenue = o => o.status === 'cancelled' ? 0 : o.total;
@@ -308,7 +304,9 @@ const PAGES = {
           <text x="${X + 28}" y="${200 - h}" font-size="13" text-anchor="middle" fill="#1d1719" font-weight="700" font-family="Manrope">${x.v ? Math.round(x.v / 1000) + 'k' : ''}</text>`; }).join('')}
       </svg></div></div>
       <div class="panel"><h3>Хиты продаж</h3>
-        ${top.map(([id, q]) => { const p = C.find(x => x.id === +id); return `<div class="top-p"><div class="p pimg" style="background:${p.c[0]}55">${KAB.pic(p, 120)}</div><span>${esc(p.name.ru)}</span><small>${q} шт.</small></div>`; }).join('')}
+        ${top.length ? top.map(([id, q]) => { const p = C.find(x => x.id === +id), name = p ? p.name.ru : (O.flatMap(o => o.items).find(i => i.id === +id) || {}).name || 'Товар #' + id;
+          return `<div class="top-p"><div class="p pimg" style="background:${p ? p.c[0] + '55' : 'var(--line)'}">${p ? KAB.pic(p, 120) : ''}</div><span>${esc(name)}</span><small>${q} шт.</small></div>`; }).join('')
+          : '<p style="color:var(--muted);font-size:14px">Пока нет продаж</p>'}
       </div>
     </div>
     <div class="panel" style="margin-top:16px"><h3>Последние заказы<a class="r" href="#orders">Все заказы →</a></h3>${orderTable(O.slice().sort((a, b) => b.at - a.at).slice(0, 6))}</div>`;
@@ -320,20 +318,6 @@ const PAGES = {
     return `<div class="tools"><div class="seg">${[['all', 'Все'], ...KAB.statuses.map(s => [s.id, s.ru])].map(([id, n]) => `<button data-of="${id}" class="${ofilter === id ? 'on' : ''}">${n} <small>${id === 'all' ? S.orders.length : S.orders.filter(o => o.status === id).length}</small></button>`).join('')}</div>
       <label class="sbox"><i class="fa-solid fa-magnifying-glass"></i><input id="oq" placeholder="Номер, имя или телефон" value="${esc(oq)}"></label></div>
       <div class="panel">${L.length ? orderTable(L) : '<p style="color:var(--muted);text-align:center;padding:30px">Заказов нет</p>'}</div>`;
-  },
-  products(){
-    let L = KAB.catalog(S); if (pq){ const q = pq.toLowerCase(); L = L.filter(p => p.name.ru.toLowerCase().includes(q)); }
-    return `<div class="tools"><label class="sbox"><i class="fa-solid fa-magnifying-glass"></i><input id="pq" placeholder="Поиск товара" value="${esc(pq)}"></label>
-      <button class="btn btn-dark" data-newp><i class="fa-solid fa-plus"></i>Добавить товар</button></div>
-      <div class="panel scroll"><table class="tbl"><tr><th></th><th>Товар</th><th>Категория</th><th>Цена, сум</th><th>Остаток</th><th>На сайте</th><th></th></tr>
-      ${L.map(p => `<tr><td><div class="pimg" style="background:${p.c[0]}55">${KAB.pic(p, 120)}</div></td>
-        <td><b>${esc(p.name.ru)}</b><br><small style="color:var(--muted)">${esc(p.sub.ru)}</small></td>
-        <td>${KAB.categories.find(c => c.id === p.cat).ru}</td>
-        <td><input class="inp" type="number" step="1000" min="0" value="${p.price}" data-price="${p.id}"></td>
-        <td><input class="inp" type="number" min="0" style="width:80px" value="${p.stock}" data-stock="${p.id}">${p.stock <= 3 ? ' <span class="low"><i class="fa-solid fa-triangle-exclamation"></i></span>' : ''}</td>
-        <td><button class="tog${p.hidden ? '' : ' on'}" data-vis="${p.id}" aria-label="visible"></button></td>
-        <td><button class="btn btn-soft" data-editp="${p.id}"><i class="fa-solid fa-pen"></i></button></td></tr>`).join('')}</table></div>
-      <p style="color:var(--muted);font-size:13px;margin-top:10px"><i class="fa-solid fa-bolt"></i> Изменения цен, остатков и видимости сразу появляются в открытом магазине.</p>`;
   },
   reviews(){
     if (rvErr) return `<div class="panel"><h3><i class="fa-solid fa-triangle-exclamation" style="color:#d49a2a"></i>Обновите код сервера</h3>
@@ -352,12 +336,6 @@ const PAGES = {
         : `<p style="color:var(--muted);text-align:center;padding:30px">${rfilter === 'wait' ? 'Новых отзывов нет. Когда покупатель оставит отзыв на сайте, он появится здесь' + (LIVE ? ' и придёт в Telegram' : '') + '.' : 'Отзывов пока нет'}</p>`}</div>
       <p style="color:var(--muted);font-size:13px;margin-top:10px"><i class="fa-solid fa-shield-halved"></i> На сайте видны только отзывы, которые вы опубликовали. Не публикуйте выдуманные отзывы: покупатели и Google это замечают.</p>`;
   },
-  delivery(){
-    return `<div class="panel scroll"><table class="tbl"><tr><th>Зона</th><th>Стоимость, сум</th><th>Бесплатно от, сум</th><th>Срок</th></tr>
-      ${KAB.zoneList(S).map(z => `<tr><td><b>${z.ru}</b></td><td><input class="inp" type="number" step="1000" min="0" value="${z.price}" data-zp="${z.id}"></td>
-        <td><input class="inp" type="number" step="10000" min="0" value="${z.free}" data-zf="${z.id}"> <small style="color:var(--muted)">${z.free ? '' : 'не действует'}</small></td><td>${z.days.ru}</td></tr>`).join('')}</table></div>
-      <p style="color:var(--muted);font-size:13px;margin-top:10px"><i class="fa-solid fa-bolt"></i> Стоимость доставки в корзине пересчитывается автоматически.</p>`;
-  },
   settings(){
     return `<div class="two"><div class="panel"><h3><i class="fa-brands fa-telegram" style="color:#2aabee"></i>Уведомления в Telegram</h3>
         <p style="color:var(--muted);font-size:14px;margin-bottom:12px">Каждый новый заказ и каждая оплата приходят владельцу и менеджерам в Telegram за секунду.</p>
@@ -367,11 +345,14 @@ const PAGES = {
       <div class="panel"><h3><i class="fa-solid fa-credit-card"></i>Платёжные системы</h3>
         ${['Payme', 'Click', 'Uzum Bank'].map(n => `<div class="kv"><span>${n}</span><b style="color:var(--muted)">подключается после договора</b></div>`).join('')}
         <div class="kv"><span>Наличные / перевод</span><b style="color:var(--ok)">включено</b></div></div></div>
-      <div class="panel" style="margin-top:16px"><h3><i class="fa-solid fa-rotate-left"></i>Демо-данные</h3>
-        <p style="color:var(--muted);font-size:14px;margin-bottom:12px">Вернуть товары, цены и заказы к исходному примеру.</p><button class="btn btn-soft" data-reset><i class="fa-solid fa-rotate-left"></i>Сбросить демо</button></div>`;
+      <div class="panel" style="margin-top:16px"><h3><i class="fa-solid fa-truck-fast"></i>Доставка</h3>
+        <div class="kv"><span>Курьер</span><b>${fmt(KAB.delivery.base)} + ${fmt(KAB.delivery.perKm)} за каждый км от магазина</b></div>
+        <div class="kv"><span>Самовывоз</span><b>бесплатно</b></div></div>
+      <div class="panel" style="margin-top:16px"><h3><i class="fa-solid fa-broom"></i>Тестовые заказы</h3>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:12px">Удалить все заказы, например пробные, перед запуском магазина.</p><button class="btn btn-soft" data-reset><i class="fa-solid fa-trash"></i>Удалить все заказы</button></div>`;
   }
 };
-const TITLES = { dash: ['Обзор', 'Как идут продажи'], orders: ['Заказы', 'Нажмите на заказ, чтобы открыть детали и сменить статус'], products: ['Товары', 'Цены, остатки и видимость на сайте'], reviews: ['Отзывы', 'Проверьте отзывы покупателей и опубликуйте их на сайте'], delivery: ['Доставка', 'Зоны, стоимость и бесплатная доставка'], settings: ['Настройки', 'Уведомления и оплата'] };
+const TITLES = { dash: ['Обзор', 'Как идут продажи'], orders: ['Заказы', 'Нажмите на заказ, чтобы открыть детали и сменить статус'], reviews: ['Отзывы', 'Проверьте отзывы покупателей и опубликуйте их на сайте'], settings: ['Настройки', 'Уведомления, оплата и доставка'] };
 
 function orderTable(L){
   return `<div class="scroll"><table class="tbl"><tr><th>№</th><th>Дата</th><th>Покупатель</th><th>Сумма</th><th>Оплата</th><th>Доставка</th><th>Статус</th></tr>
@@ -400,10 +381,11 @@ function openOrder(no){
     <div class="db">
       <div class="blk"><h4>Статус</h4><div class="flow">${KAB.statuses.map(s => `<button data-st="${s.id}" data-no="${o.no}" class="${o.status === s.id ? 'on' : ''}" style="${o.status === s.id ? `background:${s.color};border-color:${s.color}` : ''}">${s.ru}</button>`).join('')}</div></div>
       <div class="blk"><h4>Покупатель</h4><div class="kv"><span>Имя</span><b>${esc(o.name)}</b></div><div class="kv"><span>Телефон</span><b>${esc(o.phone)}</b></div>
-        <div class="kv"><span>Доставка</span><b>${ZONE[o.zone]}</b></div>${o.address ? `<div class="kv"><span>Адрес</span><b style="text-align:right">${esc(o.address)}</b></div>` : ''}
+        <div class="kv"><span>Доставка</span><b>${ZONE[o.zone]}${o.km ? ` · ${o.km} км` : ''}</b></div>
+        ${o.lat ? `<div class="kv"><span>Точка</span><b><a href="https://maps.google.com/?q=${+o.lat},${+o.lng}" target="_blank" rel="noopener" style="color:var(--pink-dk)"><i class="fa-solid fa-map-location-dot"></i> открыть на карте</a></b></div>` : ''}${o.address ? `<div class="kv"><span>Адрес</span><b style="text-align:right">${esc(o.address)}</b></div>` : ''}
         ${o.comment ? `<div class="kv"><span>Комментарий</span><b style="text-align:right">${esc(o.comment)}</b></div>` : ''}<div class="kv"><span>Создан</span><b>${when(o.at)}</b></div></div>
       <div class="blk"><h4>Товары</h4>${o.items.map(i => `<div class="kv"><span style="color:var(--ink)">${esc(i.name)} × ${i.q}</span><b>${fmt(i.price * i.q)}</b></div>`).join('')}
-        <div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><div class="kv"><span>Товары</span><b>${fmt(o.sum)}</b></div>${o.discount ? `<div class="kv"><span>Скидка${o.promo ? ' (' + esc(o.promo) + ')' : ''}</span><b style="color:var(--ok)">−${fmt(o.discount)}</b></div>` : ''}
+        <div style="border-top:1px dashed var(--line);margin-top:8px;padding-top:8px"><div class="kv"><span>Товары</span><b>${fmt(o.sum)}</b></div>
         <div class="kv"><span>Доставка</span><b>${o.ship ? fmt(o.ship) : 'бесплатно'}</b></div><div class="kv" style="font-size:17px"><span style="color:var(--ink);font-weight:800">Итого</span><b>${fmt(o.total)}</b></div></div></div>
       <div class="blk"><h4>Оплата</h4><div class="kv"><span>Способ</span><b>${PAY[o.pay]}</b></div><div class="kv"><span>Статус оплаты</span><b style="color:${['paid', 'packing', 'shipping', 'done'].includes(o.status) ? 'var(--ok)' : '#d49a2a'}">${['paid', 'packing', 'shipping', 'done'].includes(o.status) ? 'оплачено' : 'ожидает оплаты'}</b></div></div>
       <div class="act"><a class="btn btn-soft" href="tel:${o.phone.replace(/\s/g, '')}"><i class="fa-solid fa-phone"></i>Позвонить</a><a class="btn btn-soft" href="#" data-print="${o.no}"><i class="fa-solid fa-print"></i>Накладная</a></div>
@@ -412,35 +394,10 @@ function openOrder(no){
 }
 function closeAll(){ ['shade', 'drawer', 'modal'].forEach(id => $(id).classList.remove('on')); if (location.hash.startsWith('#order-')) history.replaceState(null, '', '#orders'); }
 
-/* ---------- product editor ---------- */
-function editProduct(id){
-  const C = KAB.catalog(S); const p = id ? C.find(x => x.id === id) : null;
-  $('mbox').innerHTML = `<h3>${p ? 'Редактировать товар' : 'Новый товар'}</h3>
-    <label class="fld">Название<input id="eName" value="${esc(p ? p.name.ru : '')}" ${p ? 'readonly' : ''} placeholder="Например: Бальзам для губ"></label>
-    <div class="f2"><label class="fld">Цена, сум<input id="ePrice" type="number" step="1000" value="${p ? p.price : ''}"></label><label class="fld">Старая цена (для скидки)<input id="eOld" type="number" step="1000" value="${p && p.old ? p.old : ''}"></label></div>
-    <div class="f2"><label class="fld">Остаток, шт<input id="eStock" type="number" value="${p ? p.stock : 10}"></label>
-      <label class="fld">Категория<select id="eCat" ${p ? 'disabled' : ''}>${KAB.categories.map(c => `<option value="${c.id}"${p && p.cat === c.id ? ' selected' : ''}>${c.ru}</option>`).join('')}</select></label></div>
-    <label class="fld">Фото<div style="border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-weight:500"><i class="fa-solid fa-cloud-arrow-up"></i> В рабочей версии здесь загружаются фото товара</div></label>
-    <div style="display:flex;gap:10px;margin-top:6px"><button class="btn btn-soft" data-closem style="flex:1">Отмена</button><button class="btn btn-dark" data-savep="${id || 0}" style="flex:1">Сохранить</button></div>`;
-  $('shade').classList.add('on'); $('modal').classList.add('on');
-}
-function saveProduct(id){
-  const price = +$('ePrice').value || 0, old = +$('eOld').value || 0, stock = +$('eStock').value || 0;
-  if (id){ const sp = S.products.find(x => x.id === id); Object.assign(sp, { price, old, stock }); }
-  else {
-    const name = $('eName').value.trim(); if (!name || !price){ toast('Укажите название и цену'); return; }
-    const nid = Math.max(...KAB.products.map(p => p.id), ...S.products.map(p => p.id)) + 1, catId = $('eCat').value;
-    const look = { perfume: ['perfume', ['#f9e0e8', '#d98aa5']], care: ['jar', ['#eef4f0', '#9cc9b0']], makeup: ['lipstick', ['#f9d5dd', '#b8305f']], jewelry: ['ring', ['#fdf3ea', '#d6b06a']] }[catId];
-    (S.custom = S.custom || []).push({ id: nid, cat: catId, art: look[0], c: look[1], price, old, stock, name: { ru: name, uz: name }, sub: { ru: 'Новинка', uz: 'Yangi' }, desc: { ru: 'Описание товара', uz: "Mahsulot tavsifi" }, badge: 'new' });
-    S.products.push({ id: nid, price, old, stock, hidden: false });
-  }
-  save(); closeAll(); route(); toast('Сохранено — уже на сайте');
-}
-
 /* ---------- events ---------- */
 function toast(s){ const el = $('toast'); el.querySelector('span').textContent = s; el.classList.add('on'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('on'), 1900); }
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-order],[data-st],[data-closed],[data-of],[data-vis],[data-editp],[data-newp],[data-savep],[data-closem],[data-reset],[data-print],[data-rf],[data-rok],[data-rdel],#burger'); if (!el) return;
+  const el = e.target.closest('[data-order],[data-st],[data-closed],[data-of],[data-closem],[data-reset],[data-print],[data-rf],[data-rok],[data-rdel],#burger'); if (!el) return;
   const d = el.dataset;
   if (d.order){ openOrder(+d.order); return; }
   if (d.rf){ rfilter = d.rf; route(); return; }
@@ -455,27 +412,15 @@ document.addEventListener('click', e => {
     openOrder(o.no); $('page').innerHTML = PAGES[page](); $('newN').textContent = S.orders.filter(x => x.status === 'new').length || ''; toast('Статус: ' + STAT[d.st].ru); return; }
   if ('closed' in d || 'closem' in d){ closeAll(); return; }
   if (d.of){ ofilter = d.of; route(); return; }
-  if (d.vis){ const sp = S.products.find(x => x.id === +d.vis); sp.hidden = !sp.hidden; save(); route(); toast(sp.hidden ? 'Товар скрыт с сайта' : 'Товар снова на сайте'); return; }
-  if (d.editp){ editProduct(+d.editp); return; }
-  if ('newp' in d){ editProduct(0); return; }
-  if (d.savep !== undefined){ saveProduct(+d.savep); return; }
   if ('reset' in d){
-    if (LIVE){ if (!confirm('Удалить все заказы на сервере и вернуть цены к исходным?')) return;
-      remote = []; S = KAB.fresh(); S.orders = []; save(); KAB.call('/orders', { method: 'DELETE', pin: PIN }).then(() => { route(); toast('Сброшено'); }).catch(() => toast('Сервер недоступен')); return; }
-    S = KAB.fresh(); save(); route(); toast('Демо-данные сброшены'); return; }
+    if (!confirm('Удалить все заказы? Это нельзя отменить.')) return;
+    if (LIVE){ KAB.call('/orders', { method: 'DELETE', pin: PIN }).then(() => { remote = []; route(); toast('Заказы удалены'); }).catch(() => toast('Сервер недоступен')); return; }
+    S.orders = []; save(); route(); toast('Заказы удалены'); return; }
   if (d.print){ e.preventDefault(); toast('В рабочей версии откроется накладная для печати'); return; }
   if (el.id === 'burger'){ $('side').classList.add('on'); return; }
 });
-document.addEventListener('change', e => {
-  const d = e.target.dataset;
-  if (d.price){ S.products.find(x => x.id === +d.price).price = Math.max(0, +e.target.value); save(); toast('Цена обновлена'); }
-  if (d.stock){ S.products.find(x => x.id === +d.stock).stock = Math.max(0, +e.target.value); save(); route(); toast('Остаток обновлён'); }
-  if (d.zp){ S.zones.find(x => x.id === d.zp).price = Math.max(0, +e.target.value); save(); toast('Стоимость доставки обновлена'); }
-  if (d.zf){ S.zones.find(x => x.id === d.zf).free = Math.max(0, +e.target.value); save(); route(); toast('Порог бесплатной доставки обновлён'); }
-});
 document.addEventListener('input', e => {
   if (e.target.id === 'oq'){ oq = e.target.value; const pos = e.target.selectionStart; route(); const i = $('oq'); i.focus(); i.setSelectionRange(pos, pos); }
-  if (e.target.id === 'pq'){ pq = e.target.value; const pos = e.target.selectionStart; route(); const i = $('pq'); i.focus(); i.setSelectionRange(pos, pos); }
 });
 $('shade').addEventListener('click', closeAll);
 addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });

@@ -12,6 +12,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../fa/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
 <style>
 :root{--bg:#fbf7f5;--ink:#1d1719;--muted:#7d7175;--pink:#e2789a;--pink-dk:#c95479;--pink-lt:#f8dbe3;--blush:#fdeef2;--gold:#c9a46a;--line:#efe5e7;--card:#fff;--ok:#2e9e6b;--r:20px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -145,15 +147,6 @@ select.sort{border:1px solid var(--line);background:#fff;border-radius:999px;pad
 .add:active{transform:scale(.9)}
 .empty{grid-column:1/-1;text-align:center;padding:50px 0;color:var(--muted)}
 
-/* gift banner */
-.promo{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;border-radius:32px;overflow:hidden;background:linear-gradient(120deg,#2a1f23,#43303a);color:#fff}
-.promo .t{padding:48px}
-.promo h2{font:600 clamp(36px,4vw,54px)/1 'Cormorant Garamond',serif}
-.promo h2 em{font-style:italic;color:#f4b6c8}
-.promo p{color:#d7c9ce;margin:14px 0 24px;max-width:420px}
-.code{display:inline-flex;gap:10px;align-items:center;border:1.5px dashed #f4b6c8;border-radius:12px;padding:10px 16px;font-weight:800;letter-spacing:.08em;margin-right:12px}
-.promo .art{padding:30px;display:grid;place-items:center;background:radial-gradient(circle,#5a3e4a,transparent 70%)}
-@media (max-width:760px){.promo{grid-template-columns:1fr}.promo .t{padding:30px}.promo .art{order:-1;padding:24px 60px 0}}
 
 /* delivery */
 .info2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
@@ -207,9 +200,10 @@ footer li i{width:20px;color:var(--pink)}
 .freebar{background:var(--blush);border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:12px}
 .freebar .tr{height:6px;border-radius:9px;background:#f3cbd7;margin-top:8px;overflow:hidden}
 .freebar .tr i{display:block;height:100%;background:var(--pink);border-radius:9px;transition:width .4s}
-.promo-in{display:flex;gap:8px;margin-bottom:10px}
-.promo-in input{flex:1;border:1px solid var(--line);border-radius:12px;padding:11px 14px;outline:0;text-transform:uppercase}
-.promo-in button{padding:0 16px;border-radius:12px;background:var(--blush);font-weight:700;color:var(--pink-dk)}
+.map{height:260px;border-radius:14px;border:1px solid var(--line);margin-top:10px;z-index:0}
+.mapbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.mapbar .km{color:var(--muted)}.mapbar .km b{color:var(--ink)}
+.fs.err .map{border-color:#b5473a}.maperr{display:none;color:#b5473a;font-size:13px;margin-top:6px}.fs.err .maperr{display:block}
 
 .modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;pointer-events:none}
 .mbox{pointer-events:auto;width:min(920px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--bg);border-radius:28px;position:relative;opacity:0;transform:translateY(24px) scale(.98);transition:.3s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 90px -30px rgba(0,0,0,.5)}
@@ -300,17 +294,6 @@ footer li i{width:20px;color:var(--pink)}
 .hcard span{font-size:13px;font-weight:800}
 .cat .bgart{padding:0}
 .cat .bgart .ill{position:absolute;inset:0;display:grid;place-items:center;padding:18% 18% 30%}
-/* deals */
-.deal{display:grid;grid-template-columns:1fr 1.4fr;gap:26px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:32px;padding:34px}
-.deal h2{font:600 clamp(34px,4vw,50px)/1 'Cormorant Garamond',serif}
-.deal h2 em{font-style:italic;color:var(--pink)}
-.deal p{color:var(--muted);margin:12px 0 18px}
-.cd{display:flex;gap:10px}
-.cd div{min-width:66px;text-align:center;background:var(--ink);color:#fff;border-radius:16px;padding:10px 6px}
-.cd b{display:block;font-size:26px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.cd small{font-size:11px;color:#d7c9ce}
-.deal .grid{grid-template-columns:repeat(3,1fr)}
-@media (max-width:900px){.deal{grid-template-columns:1fr;padding:22px}.deal .grid{grid-template-columns:1fr 1fr}}
 /* instagram */
 .ig{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:0 0 26px}
 .ig a{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#f6c9d6,#e2789a)}
@@ -446,13 +429,6 @@ footer li i{width:20px;color:var(--pink)}
     <div class="cats" id="cats"></div>
   </section>
 
-  <section class="wrap reveal" id="deals">
-    <div class="deal">
-      <div><h2 data-t="dealT"></h2><p data-t="dealS"></p><div class="cd" id="cd"></div></div>
-      <div class="grid" id="dealGrid"></div>
-    </div>
-  </section>
-
   <section class="wrap" id="catalog">
     <div class="head"><h2 data-t="catTitle"></h2><p data-t="catSub"></p></div>
     <div class="bar">
@@ -461,18 +437,6 @@ footer li i{width:20px;color:var(--pink)}
       <select class="sort" id="sort"></select>
     </div>
     <div class="grid" id="grid"></div>
-  </section>
-
-  <section class="wrap reveal">
-    <div class="promo">
-      <div class="t">
-        <h2 data-t="promoT"></h2>
-        <p data-t="promoS"></p>
-        <span class="code"><i class="fa-solid fa-ticket"></i>KAB15</span>
-        <button class="btn btn-pink" data-open="20" data-t="promoBtn"></button>
-      </div>
-      <div class="art" id="promoArt"></div>
-    </div>
   </section>
 
   <section class="wrap reveal" id="reviews">
@@ -545,7 +509,7 @@ footer li i{width:20px;color:var(--pink)}
 const T = {
   ru: {
     demo: 'Демо-версия сайта для K.A.B cosmetics. Товары и цены — пример.', demoAdmin: 'Открыть админ-панель →', demoPlans: 'Варианты сайта →', demoShort: 'демо-версия',
-    ann: 'Бесплатная доставка по Чирчику от 300 000 сум',
+    ann: 'Доставка от магазина: 7 000 сум + 5 000 сум за каждый километр',
     navCatalog: 'Каталог', navDelivery: 'Доставка и оплата', navContacts: 'Контакты',
     c_perfume: 'Парфюм', c_care: 'Уход', c_makeup: 'Макияж', c_jewelry: 'Бижутерия', c_all: 'Все',
     kicker: 'Открыто сегодня · 9:00–17:00', h1: 'Твоя любимая <em>косметичка</em>',
@@ -556,15 +520,15 @@ const T = {
     catsTitle: 'Категории', catsSub: 'Всё, что нужно для красоты, — в одном месте.', items: 'товаров',
     catTitle: 'Каталог', catSub: 'Выберите товар, добавьте в корзину и оформите заказ за минуту.', search: 'Поиск: крем, помада, парфюм…',
     sortPop: 'Сначала популярные', sortCheap: 'Сначала дешевле', sortExp: 'Сначала дороже', sortNew: 'Новинки',
-    hit: 'Хит', new: 'Новинка', sale: 'Скидка', premium: 'Премиум', gift: 'Подарок', outStock: 'Нет в наличии', nothing: 'Ничего не нашлось. Попробуйте другой запрос.',
-    promoT: 'Подарок <em>для неё</em>', promoS: 'Парфюм, крем и серьги в фирменной коробке с лентой. Скидка 15% на первый заказ по промокоду.', promoBtn: 'Смотреть набор',
-    delTitle: 'Доставка и <em>оплата</em>', delSub: 'Стоимость доставки считается автоматически при оформлении заказа.', delBox: 'Доставка', payBox: 'Оплата',
+    hit: 'Хит', new: 'Новинка', premium: 'Премиум', gift: 'Подарок', outStock: 'Нет в наличии', nothing: 'Ничего не нашлось. Попробуйте другой запрос.', soon: 'Скоро здесь появятся товары. Загляните чуть позже!',
+    delTitle: 'Доставка и <em>оплата</em>', delSub: 'Стоимость доставки считается автоматически по точке на карте при оформлении заказа.', delBox: 'Доставка', payBox: 'Оплата',
+    zCourier: 'По расстоянию от магазина', zCourierS: '7 000 сум + 5 000 сум за каждый километр', perKm: 'за км',
+    mapHint: 'Отметьте на карте, куда привезти заказ', locate: 'Определить моё местоположение', locFail: 'Не удалось определить местоположение. Отметьте точку на карте.', needLoc: 'Отметьте точку доставки на карте', km: 'км', fromShop: 'от магазина',
     payText: 'Оплачивайте онлайн картой Uzcard или Humo, или при получении.', secure: 'Оплата проходит на защищённой странице платёжной системы. Данные карты не хранятся на сайте.',
-    free: 'бесплатно', freeFrom: 'бесплатно от', instaT: 'Мы в Instagram — 40 тыс. подписчиков', instaS: 'Новинки, обзоры и розыгрыши каждый день. Подписывайтесь!',
+    free: 'бесплатно', instaT: 'Мы в Instagram — 40 тыс. подписчиков', instaS: 'Новинки, обзоры и розыгрыши каждый день. Подписывайтесь!',
     fAbout: 'Косметика, парфюм и бижутерия в Чирчике. От самых бюджетных до премиум.', fShop: 'Магазин', fHelp: 'Покупателям', fPay: 'Способы оплаты', fReturn: 'Возврат и обмен', fOffer: 'Публичная оферта',
     addr: 'Chirchiq bozor, Чирчик', hours: 'Ежедневно 9:00–17:00', madeBy: 'Сайт разработал',
-    cartT: 'Корзина', cartEmpty: 'Корзина пока пуста', cartEmptyS: 'Добавьте товары из каталога', toCatalog: 'В каталог', subtotal: 'Товары', discount: 'Скидка', total: 'Итого', checkout: 'Оформить заказ',
-    promoPh: 'Промокод', apply: 'Применить', promoOk: 'Промокод применён', promoBad: 'Такого промокода нет', freeLeft: 'До бесплатной доставки по Чирчику:', freeYes: 'Доставка по Чирчику — бесплатно 🎉',
+    cartT: 'Корзина', cartEmpty: 'Корзина пока пуста', cartEmptyS: 'Добавьте товары из каталога', toCatalog: 'В каталог', subtotal: 'Товары', total: 'Итого', checkout: 'Оформить заказ', shipLater: 'Доставка посчитается по карте при оформлении',
     added: 'Добавлено в корзину', favAdded: 'Добавлено в избранное', favT: 'Избранное', favEmpty: 'Нажмите ♡ на товаре, чтобы сохранить его', addCart: 'В корзину', inStock: 'В наличии', left: 'осталось', variant: 'Вариант', shade: 'Оттенок',
     coT: 'Оформление заказа', s1: 'Контакты', s2: 'Доставка', s3: 'Оплата', name: 'Имя', phone: 'Телефон', addrF: 'Адрес', addrPh: 'Улица, дом, квартира, ориентир', comment: 'Комментарий к заказу', commentPh: 'Например: позвоните за 30 минут',
     req: 'Заполните это поле', badPhone: 'Введите номер полностью', delivery: 'Доставка', payOnline: 'Онлайн', payLater: 'При получении', yourOrder: 'Ваш заказ', place: 'Подтвердить заказ', placePay: 'Перейти к оплате',
@@ -573,17 +537,16 @@ const T = {
     okT: 'Спасибо! Заказ принят', okPaid: 'Оплата прошла успешно', okS: 'Номер заказа', okCall: 'Менеджер свяжется с вами в течение 15 минут для подтверждения.', okTg: 'Так владелец магазина мгновенно получает заказ в Telegram:', okAdmin: 'Посмотреть заказ в админ-панели', okMore: 'Продолжить покупки',
     sendFail: 'Не удалось отправить заказ. Проверьте интернет и попробуйте ещё раз.',
     tgNew: 'Новый заказ', tgPaid: 'ОПЛАЧЕН', tgUnpaid: 'оплата при получении',
-    dealT: 'Скидки <em>недели</em>', dealS: 'Успейте купить по специальной цене — акция закончится через:', dd: 'дн', hh: 'ч', mm: 'мин', ss: 'сек',
     hitWeek: 'Хит недели', home: 'Главная', tabDesc: 'Описание', tabUse: 'Применение', tabDel: 'Доставка', upsell: 'Добавьте к заказу',
     tabRev: 'Отзывы', revT: 'Отзывы <em>покупателей</em>', revS: 'Только настоящие отзывы: магазин проверяет каждый перед публикацией.',
     revEmpty: 'Пока нет отзывов. Покупали у нас? Откройте товар и оставьте первый отзыв!', revNone: 'У этого товара пока нет отзывов — будьте первой!',
     revWrite: 'Оставить отзыв', revYour: 'Ваша оценка', revName: 'Ваше имя', revText: 'Ваш отзыв', revTextPh: 'Что понравилось, как пользуетесь…', revSend: 'Отправить отзыв',
     revThanks: 'Спасибо! Отзыв появится на сайте после проверки магазином.', revBad: 'Напишите имя и пару слов о товаре', revFail: 'Не удалось отправить отзыв. Попробуйте ещё раз.',
-    delNote: 'По Чирчику — сегодня, бесплатно от 300 000 сум. По Ташкенту — за 1 день. По Узбекистану — 2–4 дня. Самовывоз: Chirchiq bozor, 9:00–17:00.'
+    delNote: 'Доставка от магазина: 7 000 сум + 5 000 сум за каждый километр. Точку доставки отмечаете на карте при оформлении. Самовывоз: Chirchiq bozor, 9:00–17:00, бесплатно.'
   },
   uz: {
     demo: "K.A.B cosmetics uchun sayt demo-versiyasi. Mahsulotlar va narxlar — namuna.", demoAdmin: 'Admin panelni ochish →', demoPlans: 'Sayt variantlari →', demoShort: 'demo-versiya',
-    ann: "Chirchiq bo'ylab 300 000 so'mdan bepul yetkazib berish",
+    ann: "Do'kondan yetkazish: 7 000 so'm + har bir kilometr uchun 5 000 so'm",
     navCatalog: 'Katalog', navDelivery: "Yetkazish va to'lov", navContacts: 'Aloqa',
     c_perfume: 'Atirlar', c_care: 'Parvarish', c_makeup: 'Makiyaj', c_jewelry: 'Zargarlik', c_all: 'Hammasi',
     kicker: 'Bugun ochiq · 9:00–17:00', h1: 'Sevimli <em>kosmetichkangiz</em>',
@@ -594,15 +557,15 @@ const T = {
     catsTitle: 'Toifalar', catsSub: "Go'zallik uchun hamma narsa — bir joyda.", items: 'mahsulot',
     catTitle: 'Katalog', catSub: "Mahsulotni tanlang, savatga qo'shing va bir daqiqada buyurtma bering.", search: 'Qidiruv: krem, lab bo\'yog\'i, atir…',
     sortPop: 'Avval mashhurlari', sortCheap: 'Avval arzonlari', sortExp: 'Avval qimmatlari', sortNew: 'Yangiliklar',
-    hit: 'Xit', new: 'Yangi', sale: 'Chegirma', premium: 'Premium', gift: "Sovg'a", outStock: 'Mavjud emas', nothing: "Hech narsa topilmadi. Boshqa so'rov bilan urinib ko'ring.",
-    promoT: "Unga <em>sovg'a</em>", promoS: "Brend qutida lenta bilan atir, krem va sirg'alar. Promokod bilan birinchi buyurtmaga 15% chegirma.", promoBtn: "To'plamni ko'rish",
-    delTitle: "Yetkazish va <em>to'lov</em>", delSub: 'Yetkazish narxi buyurtma berishda avtomatik hisoblanadi.', delBox: 'Yetkazish', payBox: "To'lov",
+    hit: 'Xit', new: 'Yangi', premium: 'Premium', gift: "Sovg'a", outStock: 'Mavjud emas', nothing: "Hech narsa topilmadi. Boshqa so'rov bilan urinib ko'ring.", soon: "Tez orada bu yerda mahsulotlar paydo bo'ladi. Birozdan keyin kiring!",
+    delTitle: "Yetkazish va <em>to'lov</em>", delSub: "Yetkazish narxi buyurtma berishda xaritadagi nuqta bo'yicha avtomatik hisoblanadi.", delBox: 'Yetkazish', payBox: "To'lov",
+    zCourier: "Do'kondan masofaga qarab", zCourierS: "7 000 so'm + har bir kilometr uchun 5 000 so'm", perKm: 'km uchun',
+    mapHint: 'Buyurtmani qayerga olib borishni xaritada belgilang', locate: 'Joylashuvimni aniqlash', locFail: "Joylashuvni aniqlab bo'lmadi. Xaritada nuqtani belgilang.", needLoc: 'Xaritada yetkazish nuqtasini belgilang', km: 'km', fromShop: "do'kondan",
     payText: "Uzcard yoki Humo kartasi bilan onlayn yoki qabul qilganda to'lang.", secure: "To'lov to'lov tizimining himoyalangan sahifasida amalga oshiriladi. Karta ma'lumotlari saytda saqlanmaydi.",
-    free: 'bepul', freeFrom: 'bepul:', instaT: "Biz Instagramdamiz — 40 ming obunachi", instaS: "Har kuni yangiliklar, sharhlar va o'yinlar. Obuna bo'ling!",
+    free: 'bepul', instaT: "Biz Instagramdamiz — 40 ming obunachi", instaS: "Har kuni yangiliklar, sharhlar va o'yinlar. Obuna bo'ling!",
     fAbout: "Chirchiqda kosmetika, atirlar va zargarlik. Eng arzonidan premiumgacha.", fShop: "Do'kon", fHelp: 'Xaridorlarga', fPay: "To'lov usullari", fReturn: 'Qaytarish va almashtirish', fOffer: 'Ommaviy oferta',
     addr: 'Chirchiq bozor, Chirchiq', hours: 'Har kuni 9:00–17:00', madeBy: 'Sayt muallifi',
-    cartT: 'Savat', cartEmpty: "Savat hozircha bo'sh", cartEmptyS: "Katalogdan mahsulot qo'shing", toCatalog: 'Katalogga', subtotal: 'Mahsulotlar', discount: 'Chegirma', total: 'Jami', checkout: 'Buyurtma berish',
-    promoPh: 'Promokod', apply: "Qo'llash", promoOk: "Promokod qo'llandi", promoBad: "Bunday promokod yo'q", freeLeft: 'Chirchiqda bepul yetkazishgacha:', freeYes: 'Chirchiqda yetkazish — bepul 🎉',
+    cartT: 'Savat', cartEmpty: "Savat hozircha bo'sh", cartEmptyS: "Katalogdan mahsulot qo'shing", toCatalog: 'Katalogga', subtotal: 'Mahsulotlar', total: 'Jami', checkout: 'Buyurtma berish', shipLater: "Yetkazish narxi buyurtma berishda xarita bo'yicha hisoblanadi",
     added: "Savatga qo'shildi", favAdded: "Sevimlilarga qo'shildi", favT: 'Sevimlilar', favEmpty: "Saqlash uchun mahsulotdagi ♡ ni bosing", addCart: 'Savatga', inStock: 'Mavjud', left: 'qoldi', variant: 'Variant', shade: 'Rang',
     coT: 'Buyurtma berish', s1: 'Aloqa', s2: 'Yetkazish', s3: "To'lov", name: 'Ism', phone: 'Telefon', addrF: 'Manzil', addrPh: "Ko'cha, uy, xonadon, mo'ljal", comment: 'Buyurtmaga izoh', commentPh: "Masalan: 30 daqiqa oldin qo'ng'iroq qiling",
     req: "Bu maydonni to'ldiring", badPhone: "Raqamni to'liq kiriting", delivery: 'Yetkazish', payOnline: 'Onlayn', payLater: 'Qabul qilganda', yourOrder: 'Buyurtmangiz', place: 'Buyurtmani tasdiqlash', placePay: "To'lovga o'tish",
@@ -611,13 +574,12 @@ const T = {
     okT: 'Rahmat! Buyurtma qabul qilindi', okPaid: "To'lov muvaffaqiyatli o'tdi", okS: 'Buyurtma raqami', okCall: "Menejer tasdiqlash uchun 15 daqiqa ichida siz bilan bog'lanadi.", okTg: "Do'kon egasi buyurtmani Telegramda shunday oladi:", okAdmin: "Buyurtmani admin panelda ko'rish", okMore: 'Xaridni davom ettirish',
     sendFail: "Buyurtmani yuborib bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",
     tgNew: 'Yangi buyurtma', tgPaid: "TO'LANGAN", tgUnpaid: "qabul qilganda to'lov",
-    dealT: 'Hafta <em>chegirmalari</em>', dealS: "Maxsus narxda xarid qilishga ulguring — aksiya tugashiga:", dd: 'kun', hh: 'soat', mm: 'daq', ss: 'son',
     hitWeek: 'Hafta xiti', home: 'Bosh sahifa', tabDesc: 'Tavsif', tabUse: "Qo'llash", tabDel: 'Yetkazish', upsell: "Buyurtmaga qo'shing",
     tabRev: 'Sharhlar', revT: 'Xaridorlar <em>sharhlari</em>', revS: "Faqat haqiqiy sharhlar: do'kon har birini e'lon qilishdan oldin tekshiradi.",
     revEmpty: "Hozircha sharhlar yo'q. Bizdan xarid qildingizmi? Mahsulotni oching va birinchi sharhni qoldiring!", revNone: "Bu mahsulotga hali sharh yo'q — birinchi bo'ling!",
     revWrite: 'Sharh qoldirish', revYour: 'Bahoingiz', revName: 'Ismingiz', revText: 'Sharhingiz', revTextPh: 'Nimasi yoqdi, qanday foydalanasiz…', revSend: 'Sharhni yuborish',
     revThanks: "Rahmat! Sharh do'kon tekshiruvidan so'ng saytda paydo bo'ladi.", revBad: "Ismingizni va mahsulot haqida bir-ikki so'z yozing", revFail: "Sharhni yuborib bo'lmadi. Qayta urinib ko'ring.",
-    delNote: "Chirchiqda — bugun, 300 000 so'mdan bepul. Toshkentga — 1 kunda. O'zbekiston bo'ylab — 2–4 kun. Olib ketish: Chirchiq bozor, 9:00–17:00."
+    delNote: "Do'kondan yetkazish: 7 000 so'm + har bir kilometr uchun 5 000 so'm. Yetkazish nuqtasini buyurtma berishda xaritada belgilaysiz. Olib ketish: Chirchiq bozor, 9:00–17:00, bepul."
   }
 };
 
@@ -629,7 +591,7 @@ let lang = store('kab_lang') || 'ru';
 let S = KAB.load();
 let cart = store('kab_cart') || [];       // [{id, v (variant idx), sh (shade idx), q}]
 let favs = store('kab_favs') || [];
-let promo = null, cat = 'all', sortBy = 'pop', query = '';
+let cat = 'all', sortBy = 'pop', query = '';
 const t = k => T[lang][k] ?? k;
 const fmt = n => KAB.fmt(n, lang);
 const cat_ = () => KAB.catalog(S);
@@ -644,46 +606,44 @@ function renderStatic(){
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   const C = cat_();
   $('cats').innerHTML = KAB.categories.map((c, i) => {
-    const p = C.find(x => x.cat === c.id && x.badge === 'hit') || C.find(x => x.cat === c.id);
+    const [art, col] = KAB.LOOK[c.id];
     const bg = ['linear-gradient(160deg,#f6c9d6,#e2789a)', 'linear-gradient(160deg,#d7ecf2,#7fb6c9)', 'linear-gradient(160deg,#f3d6cc,#c98e74)', 'linear-gradient(160deg,#efe6d6,#c9a46a)'][i];
-    return `<a href="#catalog" class="cat" data-cat="${c.id}" style="background:${bg}"><div class="bgart"><div class="ill">${KAB.art(p.art, p.c[0], p.c[1], 'cat' + i)}</div>${KAB.scene(KAB.SCENE.cats[c.id], 600, 750)}</div><b>${c[lang]}</b><span>${C.filter(x => x.cat === c.id && !x.hidden).length} ${t('items')}</span></a>`;
+    return `<a href="#catalog" class="cat" data-cat="${c.id}" style="background:${bg}"><div class="bgart"><div class="ill">${KAB.art(art, col[0], col[1], 'cat' + i)}</div>${KAB.scene(KAB.SCENE.cats[c.id], 600, 750)}</div><b>${c[lang]}</b><span>${C.filter(x => x.cat === c.id && !x.hidden).length} ${t('items')}</span></a>`;
   }).join('');
   $('chips').innerHTML = [{ id: 'all', [lang]: t('c_all') }, ...KAB.categories].map(c => `<button class="chip${cat === c.id ? ' on' : ''}" data-chip="${c.id}">${c[lang]}</button>`).join('');
   $('sort').innerHTML = [['pop', 'sortPop'], ['cheap', 'sortCheap'], ['exp', 'sortExp'], ['new', 'sortNew']].map(([v, k]) => `<option value="${v}"${v === sortBy ? ' selected' : ''}>${t(k)}</option>`).join('');
-  $('zones').innerHTML = KAB.zoneList(S).map(z => `<div class="zl"><div>${z[lang]}<small>${z.days[lang]}</small></div><b>${z.price ? fmt(z.price) + (z.free ? `<small>${t('freeFrom')} ${fmt(z.free)}</small>` : '') : t('free')}</b></div>`).join('');
+  $('zones').innerHTML = `<div class="zl"><div>${KAB.zones[0][lang]}<small>${t('zCourier')}</small></div><b>${fmt(KAB.delivery.base)}<small>+ ${fmt(KAB.delivery.perKm)} ${t('perKm')}</small></b></div>
+    <div class="zl"><div>${KAB.zones[1][lang]}<small>${KAB.zones[1].days[lang]}</small></div><b>${t('free')}</b></div>`;
   $('pays').innerHTML = KAB.payments.map(p => `<span class="pay">${p.online ? '<i class="fa-solid fa-mobile-screen"></i>' : '<i class="fa-solid fa-money-bill-wave"></i>'}${p.name || p[lang]}</span>`).join('');
   $('fcats').innerHTML = KAB.categories.map(c => `<li><a href="#catalog" data-cat="${c.id}">${c[lang]}</a></li>`).join('');
-  const C2 = KAB.products;
-  $('h1art').innerHTML = KAB.art('perfume2', C2[3].c[0], C2[3].c[1], 'h1');
-  $('h2art').innerHTML = KAB.art('perfume', C2[0].c[0], C2[0].c[1], 'h2');
+  $('h1art').innerHTML = KAB.art('perfume2', '#ffd9e2', '#e98aa5', 'h1');
+  $('h2art').innerHTML = KAB.art('perfume', '#f7c6d4', '#d9708f', 'h2');
   $('h3art').innerHTML = KAB.art('jar', '#fff4f6', '#f2a7ba', 'h3');
-  $('promoArt').innerHTML = `<div style="position:relative;width:min(340px,100%);aspect-ratio:1;border-radius:26px;overflow:hidden;display:grid;place-items:center;padding:10%">${KAB.pic(prod(20), 700)}</div>`;
   $('arch').innerHTML = `<img class="ph" src="${KAB.photo(KAB.SCENE.hero, 900, 1100)}" alt="" onload="this.closest('.stage').classList.add('photo')" onerror="this.remove()">`;
-  const hp = prod(1);
-  $('hcard').innerHTML = `<div class="p" style="${tile(hp)}">${KAB.pic(hp, 160)}</div><div><small>${t('hitWeek')}</small><b>${esc(hp.name[lang])}</b><span>${fmt(hp.price)}</span></div>`;
-  $('hcard').dataset.open = hp.id;
+  // "hit of the week" card: a product marked as a hit, else any product on sale; hidden while the catalogue is empty
+  const live = C.filter(p => !p.hidden && p.stock > 0), hp = live.find(p => p.badge === 'hit') || live[0];
+  $('hcard').style.display = hp ? '' : 'none';
+  if (hp){ $('hcard').innerHTML = `<div class="p" style="${tile(hp)}">${KAB.pic(hp, 160)}</div><div><small>${t('hitWeek')}</small><b>${esc(hp.name[lang])}</b><span>${fmt(hp.price)}</span></div>`; $('hcard').dataset.open = hp.id; }
   $('ig').innerHTML = KAB.SCENE.insta.map(id => `<a href="https://instagram.com/k.a.b_cosmetics" target="_blank" rel="noopener" aria-label="Instagram">${KAB.scene(id, 400, 400)}</a>`).join('');
-  $('dealGrid').innerHTML = cat_().filter(p => !p.hidden && (p.old || p.badge === 'gift')).slice(0, 3).map(cardHTML).join('');
-  tick();
   renderGrid(); renderBadges(); renderReviews();
 }
 
 function renderGrid(){
   let L = cat_().filter(p => !p.hidden && (cat === 'all' || p.cat === cat));
   if (query) { const q = query.toLowerCase(); L = L.filter(p => (p.name.ru + ' ' + p.name.uz + ' ' + p.sub.ru + ' ' + p.sub.uz).toLowerCase().includes(q)); }
-  const rank = { hit: 0, premium: 1, sale: 2, new: 3, gift: 4 };
+  const rank = { hit: 0, premium: 1, new: 2, gift: 3 };
   if (sortBy === 'cheap') L.sort((a, b) => a.price - b.price);
   else if (sortBy === 'exp') L.sort((a, b) => b.price - a.price);
   else if (sortBy === 'new') L.sort((a, b) => (b.badge === 'new') - (a.badge === 'new'));
   else L.sort((a, b) => (rank[a.badge] ?? 9) - (rank[b.badge] ?? 9));
   L.sort((a, b) => (a.stock <= 0) - (b.stock <= 0));
-  $('grid').innerHTML = L.length ? L.map(cardHTML).join('') : `<div class="empty">${t('nothing')}</div>`;
+  $('grid').innerHTML = L.length ? L.map(cardHTML).join('') : `<div class="empty">${cat_().some(p => !p.hidden) ? t('nothing') : t('soon')}</div>`;
 }
 function cardHTML(p){
   return `
     <article class="card">
       <div class="pic" data-open="${p.id}" style="${tile(p)}">${KAB.pic(p, 600)}
-        ${p.badge ? `<span class="badge ${p.badge}">${p.badge === 'sale' && p.old ? '−' + Math.round(100 - p.price / p.old * 100) + '%' : t(p.badge)}</span>` : ''}
+        ${T.ru[p.badge] ? `<span class="badge ${p.badge}">${t(p.badge)}</span>` : ''}
         ${p.stock <= 0 ? `<span class="out">${t('outStock')}</span>` : ''}
       </div>
       <button class="fav${favs.includes(p.id) ? ' on' : ''}" data-fav="${p.id}" aria-label="favourite"><i class="fa-solid fa-heart"></i></button>
@@ -691,7 +651,7 @@ function cardHTML(p){
         <span class="sub">${esc(p.sub[lang])}</span>
         <h3 data-open="${p.id}">${esc(p.name[lang])}</h3>
         ${(r => r.n ? `<span class="rt"><i class="fa-solid fa-star"></i>${r.avg.toFixed(1)}<small>(${r.n})</small></span>` : '')(rateOf(p.id))}
-        <div class="row"><div class="price">${p.old ? `<s>${fmt(p.old)}</s>` : ''}<b>${p.variants ? (lang === 'uz' ? '' : 'от ') : ''}${fmt(p.variants ? Math.min(...p.variants.map(v => v.price)) : p.price)}${p.variants && lang === 'uz' ? 'dan' : ''}</b></div>
+        <div class="row"><div class="price"><b>${p.variants ? (lang === 'uz' ? '' : 'от ') : ''}${fmt(p.variants ? Math.min(...p.variants.map(v => v.price)) : p.price)}${p.variants && lang === 'uz' ? 'dan' : ''}</b></div>
         <button class="add" data-quick="${p.id}" aria-label="${t('addCart')}"${p.stock <= 0 ? ' disabled style="opacity:.3"' : ''}><i class="fa-solid fa-plus"></i></button></div>
       </div>
     </article>`;
@@ -711,10 +671,9 @@ function openProduct(id){
 function drawProduct(){
   const p = prod(pid); const price = p.variants ? p.variants[pv].price : p.price, rt = rateOf(p.id);
   $('pBody').innerHTML = `<div class="pm">
-    <div class="big" style="${tile(p)}">${pimg === 2 || !p.img ? KAB.art(p.art, p.shades ? p.shades[psh] + '55' : p.c[0], p.shades ? p.shades[psh] : p.c[1], 'm' + p.id) : KAB.pic(p, 900, pimg ? 1.8 : 0)}
-      ${p.img ? `<div class="thumbs">${[0, 1, 2].map(i => `<button class="${i === pimg ? 'on' : ''}" data-pimg="${i}" aria-label="photo ${i + 1}" style="${i === 2 ? tile(p) : ''}">${i === 2 ? KAB.art(p.art, p.c[0], p.shades ? p.shades[psh] : p.c[1], 'th' + p.id) : KAB.pic(p, 120, i ? 1.8 : 0)}</button>`).join('')}</div>` : ''}</div>
+    <div class="big" style="${tile(p)}">${KAB.pic(p, 900)}</div>
     <div class="tx">
-      ${p.badge ? `<span class="badge ${p.badge}" style="position:static;display:inline-block">${t(p.badge)}</span>` : ''}
+      ${T.ru[p.badge] ? `<span class="badge ${p.badge}" style="position:static;display:inline-block">${t(p.badge)}</span>` : ''}
       <h2>${esc(p.name[lang])}</h2><div style="color:var(--muted)">${esc(p.sub[lang])}</div>
       ${rt.n ? `<div class="pstars" data-ptab="rev"><span class="s">${KAB.stars(rt.avg)}</span><b style="color:var(--ink)">${rt.avg.toFixed(1)}</b>· ${rt.n} ${revWord(rt.n)}</div>` : ''}
       <div class="ptabs">${[['desc', 'tabDesc'], ['use', 'tabUse'], ['del', 'tabDel'], ['rev', 'tabRev']].map(([k, n]) => `<button data-ptab="${k}" class="${ptab === k ? 'on' : ''}">${t(n)}${k === 'rev' && rt.n ? ` (${rt.n})` : ''}</button>`).join('')}</div>
@@ -723,7 +682,7 @@ function drawProduct(){
       ${p.shades ? `<div class="lbl">${t('shade')}</div><div class="vars">${p.shades.map((s, i) => `<button class="sw${i === psh ? ' on' : ''}" data-sh="${i}" style="background:${s}" aria-label="shade ${i + 1}"></button>`).join('')}</div>` : ''}
       <div class="stock ${p.stock > 0 ? 'yes' : 'no'}">${p.stock > 0 ? `<i class="fa-solid fa-circle-check"></i> ${t('inStock')}${p.stock <= 5 ? ` · ${t('left')} ${p.stock}` : ''}` : `<i class="fa-solid fa-circle-xmark"></i> ${t('outStock')}`}</div>
       <div class="buy">
-        <div class="bigp">${fmt(price)}${p.old && !p.variants ? `<s>${fmt(p.old)}</s>` : ''}</div>
+        <div class="bigp">${fmt(price)}</div>
       </div>
       <div class="buy">
         <div class="qty"><button data-pq="-1">−</button><span>${pq}</span><button data-pq="1">+</button></div>
@@ -788,12 +747,12 @@ function addToCart(id, v = 0, sh = 0, q = 1){
 }
 const lineName = i => { const p = prod(i.id); return p.name[lang] + (p.variants ? ' · ' + p.variants[i.v][lang] : '') + (p.shades ? ` · ${t('shade').toLowerCase()} ${i.sh + 1}` : ''); };
 const linePrice = i => { const p = prod(i.id); return p.variants ? p.variants[i.v].price : p.price; };
-function totals(zoneId){
+// delivery: free pickup, or base + per km to the customer's pin (0 until the pin is set)
+function totals(){
   const sub = cart.reduce((a, i) => a + linePrice(i) * i.q, 0);
-  const disc = promo ? Math.round(sub * KAB.promo[promo] / 100 / 1000) * 1000 : 0;
-  let ship = 0;
-  if (zoneId){ const z = KAB.zoneList(S).find(x => x.id === zoneId); ship = z.free && sub - disc >= z.free ? 0 : z.price; }
-  return { sub, disc, ship, total: sub - disc + ship };
+  const km = co.zone === 'courier' && co.lat ? KAB.km(co.lat, co.lng) : 0;
+  const ship = co.zone === 'courier' && co.lat ? KAB.shipFor(km) : 0;
+  return { sub, km, ship, total: sub + ship };
 }
 function renderCart(){
   if (!cart.length){
@@ -806,13 +765,10 @@ function renderCart(){
     <div style="text-align:right"><button class="rm" data-rm="${k}" aria-label="remove"><i class="fa-solid fa-xmark"></i></button><div style="font-weight:800;margin-top:22px">${fmt(linePrice(i) * i.q)}</div></div></div>`; }).join('');
   const ups = cat_().filter(p => !p.hidden && p.stock > 0 && !p.variants && !p.shades && !cart.some(i => i.id === p.id)).sort((a, b) => a.price - b.price).slice(0, 3);
   if (ups.length) $('cartBody').innerHTML += `<div class="ups"><h5>${t('upsell')}</h5><div class="l">${ups.map(p => `<div class="u"><button class="add" data-quick="${p.id}" aria-label="+"><i class="fa-solid fa-plus"></i></button><div class="p" style="${tile(p)}">${KAB.pic(p, 200)}</div><b>${esc(p.name[lang])}</b>${fmt(p.price)}</div>`).join('')}</div></div>`;
-  const tt = totals(); const z = KAB.zoneList(S).find(x => x.id === 'chirchiq'); const left = Math.max(0, z.free - (tt.sub - tt.disc));
+  const tt = totals();
   $('cartFoot').innerHTML = `
-    <div class="freebar">${left ? `${t('freeLeft')} <b>${fmt(left)}</b>` : t('freeYes')}<div class="tr"><i style="width:${Math.min(100, (tt.sub - tt.disc) / z.free * 100)}%"></i></div></div>
-    <div class="promo-in"><input id="promoIn" placeholder="${t('promoPh')}" value="${promo || ''}"><button id="promoBtn">${t('apply')}</button></div>
-    <div class="sumrow"><span>${t('subtotal')}</span><span>${fmt(tt.sub)}</span></div>
-    ${tt.disc ? `<div class="sumrow" style="color:var(--ok)"><span>${t('discount')} (${promo})</span><span>−${fmt(tt.disc)}</span></div>` : ''}
-    <div class="sumrow tot"><span>${t('total')}</span><span>${fmt(tt.sub - tt.disc)}</span></div>
+    <div class="freebar"><i class="fa-solid fa-truck-fast"></i> ${t('shipLater')}</div>
+    <div class="sumrow tot"><span>${t('subtotal')}</span><span>${fmt(tt.sub)}</span></div>
     <button class="btn btn-dark" style="width:100%" id="toCheckout">${t('checkout')}<i class="fa-solid fa-arrow-right"></i></button>`;
 }
 function renderFavs(){
@@ -824,10 +780,32 @@ function renderFavs(){
 }
 
 /* ---------- checkout ---------- */
-const co = { name: '', phone: '', zone: 'chirchiq', addr: '', comment: '', pay: 'payme' };
-function openCheckout(){ closeAll(); drawCheckout(); openModal('coModal'); }
+const co = { name: '', phone: '', zone: 'courier', lat: 0, lng: 0, addr: '', comment: '', pay: 'payme' };
+function openCheckout(){ closeAll(); drawCheckout(); openModal('coModal'); setTimeout(() => map && map.invalidateSize(), 250); }
+/* ---------- delivery map (Leaflet + OpenStreetMap) ---------- */
+let map = null, pinM = null;
+function drawMap(){
+  map = pinM = null;
+  const el = $('coMap'); if (!el || !window.L) return;
+  const shop = KAB.delivery.shop;
+  map = L.map(el, { scrollWheelZoom: false }).setView(co.lat ? [co.lat, co.lng] : [shop.lat, shop.lng], 13);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+  L.circleMarker([shop.lat, shop.lng], { radius: 8, color: '#1d1719', fillColor: '#e2789a', fillOpacity: 1, weight: 3 }).addTo(map).bindTooltip('K.A.B cosmetics');
+  if (co.lat) pinM = L.marker([co.lat, co.lng]).addTo(map);
+  map.on('click', e => setPin(e.latlng.lat, e.latlng.lng));
+}
+function setPin(lat, lng){
+  readForm(); co.lat = +lat.toFixed(6); co.lng = +lng.toFixed(6);
+  const c = map && map.getCenter(), z = map && map.getZoom();
+  drawCheckout();
+  if (map && c){ map.setView([co.lat, co.lng], Math.max(z, 14)); }
+}
+function locate(){
+  if (!navigator.geolocation){ toast(t('locFail')); return; }
+  navigator.geolocation.getCurrentPosition(p => setPin(p.coords.latitude, p.coords.longitude), () => toast(t('locFail')), { enableHighAccuracy: true, timeout: 10000 });
+}
 function drawCheckout(errs = {}){
-  const tt = totals(co.zone); const Z = KAB.zoneList(S); const pay = KAB.payments.find(p => p.id === co.pay);
+  const tt = totals(); const pay = KAB.payments.find(p => p.id === co.pay);
   const colors = { payme: '#00b7c2', click: '#0e74ff', uzum: '#7000ff' };
   $('coBody').innerHTML = `<div class="co">
     <h2>${t('coT')}</h2>
@@ -837,10 +815,16 @@ function drawCheckout(errs = {}){
         <label class="fld${errs.name ? ' err' : ''}">${t('name')}<input id="fName" value="${esc(co.name)}" autocomplete="name"><span class="e">${t('req')}</span></label>
         <label class="fld${errs.phone ? ' err' : ''}">${t('phone')}<input id="fPhone" value="${esc(co.phone || '+998 ')}" inputmode="tel" autocomplete="tel"><span class="e">${t('badPhone')}</span></label>
       </div></div>
-      <div class="fs"><h4><b>2</b>${t('s2')}</h4>
-        ${Z.map(z => { const free = z.free && tt.sub - tt.disc >= z.free; return `<label class="opt${co.zone === z.id ? ' on' : ''}"><input type="radio" name="zone" value="${z.id}"${co.zone === z.id ? ' checked' : ''}>
-          <span class="t">${z[lang]}<small>${z.days[lang]}${z.free && !free ? ` · ${t('freeFrom')} ${fmt(z.free)}` : ''}</small></span><span class="v">${!z.price || free ? t('free') : fmt(z.price)}</span></label>`; }).join('')}
-        ${co.zone !== 'pickup' ? `<label class="fld${errs.addr ? ' err' : ''}" style="margin-top:10px">${t('addrF')}<input id="fAddr" value="${esc(co.addr)}" placeholder="${t('addrPh')}"><span class="e">${t('req')}</span></label>` : ''}
+      <div class="fs${errs.loc ? ' err' : ''}"><h4><b>2</b>${t('s2')}</h4>
+        <label class="opt${co.zone === 'courier' ? ' on' : ''}"><input type="radio" name="zone" value="courier"${co.zone === 'courier' ? ' checked' : ''}>
+          <span class="t">${KAB.zones[0][lang]}<small>${t('zCourierS')}</small></span><span class="v">${co.lat ? fmt(tt.ship) : '—'}</span></label>
+        <label class="opt${co.zone === 'pickup' ? ' on' : ''}"><input type="radio" name="zone" value="pickup"${co.zone === 'pickup' ? ' checked' : ''}>
+          <span class="t">${KAB.zones[1][lang]}<small>${KAB.zones[1].days[lang]}</small></span><span class="v">${t('free')}</span></label>
+        ${co.zone === 'courier' ? `<div class="lbl">${t('mapHint')}</div><div class="map" id="coMap"></div>
+          <div class="maperr">${t('needLoc')}</div>
+          <div class="mapbar"><button type="button" class="btn btn-line" id="locBtn"><i class="fa-solid fa-location-crosshairs"></i>${t('locate')}</button>
+            ${co.lat ? `<span class="km"><b>${tt.km} ${t('km')}</b> ${t('fromShop')} · <b>${fmt(tt.ship)}</b></span>` : ''}</div>
+          <label class="fld${errs.addr ? ' err' : ''}" style="margin-top:10px">${t('addrF')}<input id="fAddr" value="${esc(co.addr)}" placeholder="${t('addrPh')}"><span class="e">${t('req')}</span></label>` : ''}
         <label class="fld" style="margin-top:10px">${t('comment')}<textarea id="fComment" rows="2" placeholder="${t('commentPh')}">${esc(co.comment)}</textarea></label>
       </div>
       <div class="fs"><h4><b>3</b>${t('s3')}</h4>
@@ -854,13 +838,13 @@ function drawCheckout(errs = {}){
       ${cart.map((i, k) => { const p = prod(i.id); return `<div class="mini"><div class="p" style="${tile(p)}">${KAB.pic(p, 100, 0, p.shades ? p.shades[i.sh] : 0)}</div><span>${esc(lineName(i))} × ${i.q}</span><b>${fmt(linePrice(i) * i.q)}</b></div>`; }).join('')}
       <div style="margin-top:14px">
         <div class="sumrow"><span>${t('subtotal')}</span><span>${fmt(tt.sub)}</span></div>
-        ${tt.disc ? `<div class="sumrow" style="color:var(--ok)"><span>${t('discount')} (${promo})</span><span>−${fmt(tt.disc)}</span></div>` : ''}
-        <div class="sumrow"><span>${t('delivery')}</span><span>${tt.ship ? fmt(tt.ship) : t('free')}</span></div>
+        <div class="sumrow"><span>${t('delivery')}</span><span>${co.zone === 'pickup' ? t('free') : co.lat ? fmt(tt.ship) : '—'}</span></div>
         <div class="sumrow tot"><span>${t('total')}</span><span>${fmt(tt.total)}</span></div>
       </div>
       <button class="btn btn-dark" style="width:100%" id="place">${pay.online ? `<i class="fa-solid fa-lock"></i>${t('placePay')}` : t('place')}</button>
       <p class="secure"><i class="fa-solid fa-shield-halved"></i>${t('agree')}</p>
     </div></div></div></div>`;
+  drawMap();
 }
 function readForm(){
   co.name = ($('fName') || {}).value?.trim() ?? co.name; co.phone = ($('fPhone') || {}).value?.trim() ?? co.phone;
@@ -869,12 +853,13 @@ function readForm(){
 let lastOrder = null;
 async function placeOrder(){
   readForm();
-  const errs = { name: !co.name, phone: co.phone.replace(/\D/g, '').length < 12, addr: co.zone !== 'pickup' && !co.addr };
-  if (errs.name || errs.phone || errs.addr){ drawCheckout(errs); return; }
-  const tt = totals(co.zone);
+  const courier = co.zone === 'courier';
+  const errs = { name: !co.name, phone: co.phone.replace(/\D/g, '').length < 12, addr: courier && !co.addr, loc: courier && !co.lat };
+  if (errs.name || errs.phone || errs.addr || errs.loc){ drawCheckout(errs); if (errs.loc) toast(t('needLoc')); return; }
+  const tt = totals();
   S = KAB.load();
-  let order = { at: Date.now(), name: co.name, phone: co.phone, zone: co.zone, address: co.zone === 'pickup' ? '' : co.addr, comment: co.comment,
-    pay: co.pay, status: 'new', items: cart.map(i => ({ id: i.id, q: i.q, price: linePrice(i), name: lineName(i) })), sum: tt.sub, discount: tt.disc, ship: tt.ship, total: tt.total, promo };
+  let order = { at: Date.now(), name: co.name, phone: co.phone, zone: co.zone, lat: courier ? co.lat : 0, lng: courier ? co.lng : 0, km: tt.km, address: courier ? co.addr : '', comment: co.comment,
+    pay: co.pay, status: 'new', items: cart.map(i => ({ id: i.id, v: i.v, q: i.q, price: linePrice(i), name: lineName(i) })), sum: tt.sub, ship: tt.ship, total: tt.total };
   if (KAB.API){
     // live mode: the server numbers the order, stores it and sends it to the shop's Telegram
     const btn = $('place'); btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
@@ -883,11 +868,12 @@ async function placeOrder(){
   } else {
     order.no = S.nextNo++;
     S.orders.push(order);
-    cart.forEach(i => { const sp = S.products.find(x => x.id === i.id); if (sp) sp.stock = Math.max(0, sp.stock - i.q); });
+    cart.forEach(i => { const sp = (S.custom || []).find(x => x.id === i.id); if (sp) sp.stock = Math.max(0, sp.stock - i.q); });
     KAB.save(S);
   }
   lastOrder = order;
-  cart = []; promo = null; store('kab_cart', cart); renderBadges(); renderGrid();
+  if (KAB.API) KAB.call('/settings').then(st => { S = KAB.applyRemote(KAB.load(), st); KAB.save(S); renderGrid(); }).catch(() => {});
+  cart = []; store('kab_cart', cart); renderBadges(); renderGrid();
   const pay = KAB.payments.find(p => p.id === order.pay);
   pay.online ? drawPayment(order) : drawSuccess(order);
 }
@@ -903,7 +889,7 @@ function drawSuccess(o){
   const pay = KAB.payments.find(p => p.id === o.pay); const z = KAB.zones.find(x => x.id === o.zone);
   const msg = `🛍 ${t('tgNew')} #${o.no}${o.status === 'paid' ? ` — ✅ ${t('tgPaid')} (${pay.name})` : ` — ${t('tgUnpaid')}`}
 👤 ${o.name}, ${o.phone}
-📍 ${z[lang]}${o.address ? ', ' + o.address : ''}
+📍 ${z ? z[lang] : o.zone}${o.km ? ` (${o.km} ${t('km')})` : ''}${o.address ? ', ' + o.address : ''}
 ${o.items.map(i => `• ${i.name} × ${i.q}`).join('\n')}
 💰 ${fmt(o.total)}${o.comment ? '\n💬 ' + o.comment : ''}`;
   $('coBody').innerHTML = `<div class="paybox"><div class="ok"><i class="fa-solid fa-check"></i></div>
@@ -914,15 +900,6 @@ ${o.items.map(i => `• ${i.name} × ${i.q}`).join('\n')}
     <button class="btn" style="width:100%;margin-top:8px" data-close>${t('okMore')}</button></div>`;
 }
 
-/* ---------- deal countdown ---------- */
-function tick(){
-  const now = new Date(), end = new Date(now); end.setDate(now.getDate() + ((7 - now.getDay()) % 7)); end.setHours(23, 59, 59, 999);
-  let s = Math.max(0, Math.floor((end - now) / 1000));
-  const parts = [[Math.floor(s / 86400), 'dd'], [Math.floor(s % 86400 / 3600), 'hh'], [Math.floor(s % 3600 / 60), 'mm'], [s % 60, 'ss']];
-  $('cd').innerHTML = parts.map(([v, k]) => `<div><b>${String(v).padStart(2, '0')}</b><small>${t(k)}</small></div>`).join('');
-}
-setInterval(tick, 1000);
-
 /* ---------- overlays ---------- */
 function openModal(id){ $('shade').classList.add('on'); $(id).classList.add('on'); document.body.classList.add('lock'); }
 function openDrawer(fav){ $('cart').querySelector('h3').textContent = fav ? t('favT') : t('cartT'); fav ? renderFavs() : renderCart(); $('shade').classList.add('on'); $('cart').classList.add('on'); document.body.classList.add('lock'); }
@@ -931,7 +908,7 @@ function toast(s){ const el = $('toast'); el.querySelector('span').textContent =
 
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-rs],#revSend,[data-pimg],[data-ptab],#cartBtn2,#favBtn2,[data-l],[data-open],[data-quick],[data-fav],[data-chip],[data-cat],[data-close],[data-v],[data-sh],[data-pq],[data-cq],[data-rm],[data-paid],[data-unpaid],#pAdd,#toCheckout,#promoBtn,#place,#cartBtn,#favBtn,#burger');
+  const el = e.target.closest('[data-rs],#revSend,[data-pimg],[data-ptab],#cartBtn2,#favBtn2,[data-l],[data-open],[data-quick],[data-fav],[data-chip],[data-cat],[data-close],[data-v],[data-sh],[data-pq],[data-cq],[data-rm],[data-paid],[data-unpaid],#pAdd,#toCheckout,#locBtn,#place,#cartBtn,#favBtn,#burger');
   if (!el) return;
   const d = el.dataset;
   if (d.rs){ rstar = +d.rs; document.querySelectorAll('[data-rs]').forEach(b => b.classList.toggle('on', +b.dataset.rs <= rstar)); return; }
@@ -953,7 +930,7 @@ document.addEventListener('click', e => {
   if (el.id === 'pAdd'){ addToCart(pid, prod(pid).variants ? pv : 0, psh, pq); closeAll(); return; }
   if (d.cq){ const [k, dq] = d.cq.split(':').map(Number); const p = prod(cart[k].id); cart[k].q = Math.max(0, Math.min(p.stock, cart[k].q + dq)); if (!cart[k].q) cart.splice(k, 1); store('kab_cart', cart); renderCart(); renderBadges(); return; }
   if (d.rm){ cart.splice(+d.rm, 1); store('kab_cart', cart); renderCart(); renderBadges(); return; }
-  if (el.id === 'promoBtn'){ const c = $('promoIn').value.trim().toUpperCase(); if (KAB.promo[c]){ promo = c; toast(t('promoOk')); } else { promo = null; toast(t('promoBad')); } renderCart(); return; }
+  if (el.id === 'locBtn'){ locate(); return; }
   if (el.id === 'toCheckout'){ openCheckout(); return; }
   if (el.id === 'place'){ placeOrder(); return; }
   if (d.paid){
@@ -985,7 +962,7 @@ const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 renderStatic(); loadReviews();
-// live mode: take prices, stock, visibility and delivery zones from the server, so admin edits on any device show here
+// live mode: take the catalogue (saved on tovar.html) from the server
 if (KAB.API) KAB.call('/settings').then(st => { if (st){ S = KAB.applyRemote(KAB.load(), st); KAB.save(S); renderStatic(); } }).catch(() => {});
 </script>
 </body>
